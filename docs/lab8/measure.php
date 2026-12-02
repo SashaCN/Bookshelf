@@ -1,91 +1,118 @@
 <?php
 
 /**
- * Measurement for control question 5: the average number of probes (compared records) of a successful search
- * in the identifier table with 3 hash functions, against the linear search.
- *   php docs/lab8/measure.php          text   |   php docs/lab8/measure.php json
+ * Measurement for the choice of the organization of the type table: real type names from the PHP code of Bookshelf.
+ *   php docs/lab8/measure.php          text
+ *   php docs/lab8/measure.php json     JSON
  *
- * The corpus is real PHP code: (A) the server part of Bookshelf (app, database, routes, config, tests) and
- * (B) the Illuminate Auth, Bus, Cache, Collections and Database packages of Laravel from the vendor folder.
- * Every variable and every name (T_STRING) is one search; the table is filled in the order of first appearance.
+ * The Scanner reads every .php file of backend/app (A) and of backend/vendor without test folders (B). The declared
+ * types fill the table; every use of a type name in a declaration is a search. The same searches are made in each
+ * structure and the compared keys (probes) are counted.
  */
 
 declare(strict_types=1);
 
-use Lab8\ChainTable;
-use Lab8\Hash;
+use Lab8\ChainedNames;
+use Lab8\LinearList;
+use Lab8\NameTable;
+use Lab8\OpenTable;
+use Lab8\Scanner;
+use Lab8\SortedList;
+use Lab8\TypeTable;
 
 require __DIR__ . '/src/bootstrap.php';
+ini_set('memory_limit', '2G');
 
-$backend = dirname(__DIR__, 2) . '/backend';
-$corpora = [
-    'A: Bookshelf backend' => array_map(fn (string $d) => "$backend/$d", ['app', 'database', 'routes', 'config', 'tests']),
-    'B: Laravel (5 packages)' => array_map(fn (string $d) => "$backend/vendor/laravel/framework/src/Illuminate/$d", ['Auth', 'Bus', 'Cache', 'Collections', 'Database']),
-];
-
-/** @return string[] all identifier occurrences of the .php files below the folders, in a fixed order */
-function occurrences(array $folders): array
+/** @return array{files:int,declared:string[],uses:string[]} */
+function collect(string $dir, bool $skipTests): array
 {
-    $files = [];
-    foreach ($folders as $folder) {
-        if (!is_dir($folder)) {
+    $declared = [];
+    $uses = [];
+    $files = 0;
+    $table = new TypeTable();
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
+    $paths = [];
+    foreach ($it as $file) {
+        $path = $file->getPathname();
+        if (!str_ends_with($path, '.php') || ($skipTests && preg_match('~/(tests?|Tests?|fixtures?|Fixtures?|stubs?|Stubs?)/~', $path))) {
             continue;
         }
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS)) as $file) {
-            $file->getExtension() === 'php' && $files[] = $file->getPathname();
-        }
+        $paths[] = $path;
     }
-    sort($files);
-    $names = [];
-    foreach ($files as $path) {
-        foreach (token_get_all((string) file_get_contents($path)) as $token) {
-            if (is_array($token) && in_array($token[0], [T_VARIABLE, T_STRING], true)) {
-                $names[] = $token[1];
-            }
-        }
+    sort($paths);
+    foreach ($paths as $path) {
+        $files++;
+        $scanner = new Scanner($table, true);
+        $scanner->scan((string) file_get_contents($path));
+        array_push($declared, ...array_map('strtolower', $scanner->declared));
+        array_push($uses, ...$scanner->uses);
+        $files % 200 === 0 && $table->reorganize(); // the table grows: keep the chains short
     }
-    return $names;
+    return ['files' => $files, 'declared' => array_values(array_unique($declared)), 'uses' => $uses];
 }
 
-$result = [];
-foreach ($corpora as $title => $folders) {
-    $all = occurrences($folders);
-    if ($all === []) {
-        continue;
+/** Fills the structure with the names, makes the searches, returns the numbers. */
+function run(NameTable $table, array $names, array $searches, ?callable $afterFill = null): array
+{
+    $t0 = hrtime(true);
+    foreach ($names as $name) {
+        $table->add($name);
     }
-    $unique = array_values(array_unique($all));
-    $position = array_flip($unique);
-    // linear search in the order of first appearance: the probes of a name = its position + 1
-    $linear = array_sum(array_map(fn (string $n) => $position[$n] + 1, $all)) / count($all);
-    $row = ['occurrences' => count($all), 'unique' => count($unique), 'linear' => round($linear, 1), 'tables' => []];
-    foreach ([61, 509, 4093, 4096] as $buckets) {
-        foreach (Hash::NAMES as $fn) {
-            $t = new ChainTable($fn, $buckets);
-            foreach ($unique as $name) {
-                $t->add($name, []);
-            }
-            foreach ($all as $name) {
-                $t->find($name);
-            }
-            $s = $t->stats();
-            $row['tables'][] = ['hash' => $fn, 'buckets' => $buckets, 'load' => round(count($unique) / $buckets, 2),
-                'avg_probes' => round($t->probes / $t->searches, 3), 'avg_unique' => $s['avg_probes'],
-                'longest' => $s['longest'], 'empty_pct' => round(100 * $s['empty'] / $buckets, 1)];
-        }
+    $fill = (hrtime(true) - $t0) / 1e6;
+    $afterFill && $afterFill($table);
+    $known = array_flip($names);
+    $found = $missed = 0;
+    $t0 = hrtime(true);
+    foreach ($searches as $key) {
+        $table->find($key) ? $found++ : $missed++;
     }
-    $result[$title] = $row;
+    $time = (hrtime(true) - $t0) / 1e6;
+    $s = $table->stats();
+    return ['searches' => count($searches), 'probes_per_search' => round($s['probes'] / max(1, $s['searches']), 2),
+        'moves_per_add' => round($s['moves'] / max(1, count($names)), 2), 'fill_ms' => round($fill, 1), 'search_ms' => round($time, 1),
+        'size' => $s['size'] ?? $s['buckets'] ?? null, 'found' => $found, 'missed' => $missed];
+}
+
+$builtin = array_map(fn (array $r) => $r['key'], (new TypeTable())->all());
+$workloads = [];
+foreach (['A: backend/app (the code of the project)' => [__DIR__ . '/../../backend/app', false],
+    'B: backend/vendor (the libraries, no tests)' => [__DIR__ . '/../../backend/vendor', true]] as $title => [$dir, $skip]) {
+    $data = collect((string) realpath($dir), $skip);
+    $names = array_values(array_unique(array_merge($builtin, $data['declared'])));
+    // every k-th use, so that the sample is the same for all structures (at most 20000 searches)
+    $step = max(1, intdiv(count($data['uses']), 20000));
+    $searches = [];
+    for ($i = 0; $i < count($data['uses']); $i += $step) {
+        $searches[] = $data['uses'][$i];
+    }
+    $linearSearches = array_slice($searches, 0, 1500);
+    $rows = [];
+    $rows['unordered list, linear search'] = run(new LinearList(), $names, $linearSearches);
+    $rows['ordered array, binary search'] = run(new SortedList(), $names, $searches);
+    $rows['open addressing (pjw), table doubles at load 0.5'] = run(new OpenTable('pjw', 61), $names, $searches);
+    $rows['chains (pjw), 61 buckets, never reorganized'] = run(new ChainedNames('pjw', 61), $names, $searches);
+    foreach (['sum', 'poly31', 'pjw'] as $hash) {
+        $rows["chains ($hash), reorganized to a prime number of buckets"] = run(new ChainedNames($hash, 61), $names, $searches, fn (ChainedNames $c) => $c->reorganize());
+    }
+    $unique = array_unique($data['uses']);
+    $known = array_flip($names);
+    $workloads[$title] = ['files' => $data['files'], 'types' => count($names), 'user_types' => count($names) - count($builtin),
+        'uses' => count($data['uses']), 'unique_used' => count($unique), 'used_not_declared' => count(array_diff_key(array_flip($unique), $known)),
+        'searches' => count($searches), 'linear_searches' => count($linearSearches), 'rows' => $rows];
 }
 
 if (($argv[1] ?? '') === 'json') {
-    echo json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES), "\n";
-    exit(0);
+    echo json_encode($workloads, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), "\n";
+    exit;
 }
-foreach ($result as $title => $row) {
-    printf("%s: %d occurrences, %d unique names\n", $title, $row['occurrences'], $row['unique']);
-    printf("  linear search: %.1f probes on average\n", $row['linear']);
-    printf("  %-8s %8s %6s %12s %12s %8s %8s\n", 'hash', 'buckets', 'load', 'probes/search', 'probes/name', 'longest', 'empty %');
-    foreach ($row['tables'] as $t) {
-        printf("  %-8s %8d %6.2f %12.3f %12.3f %8d %8.1f\n", $t['hash'], $t['buckets'], $t['load'], $t['avg_probes'], $t['avg_unique'], $t['longest'], $t['empty_pct']);
+foreach ($workloads as $title => $w) {
+    echo "$title\n";
+    echo "  {$w['files']} files, {$w['types']} types in the table ({$w['user_types']} declared + 41 built-in), {$w['uses']} uses of type names,\n";
+    echo "  {$w['unique_used']} different names used, {$w['used_not_declared']} of them are not declared in the scanned code (external)\n";
+    echo "  searches: {$w['searches']} (the linear list: the first {$w['linear_searches']})\n";
+    printf("  %-58s %9s %9s %9s %9s %8s\n", 'organization', 'probes', 'moves/add', 'fill, ms', 'search ms', 'size');
+    foreach ($w['rows'] as $name => $r) {
+        printf("  %-58s %9s %9s %9s %9s %8s\n", $name, $r['probes_per_search'], $r['moves_per_add'], $r['fill_ms'], $r['search_ms'], $r['size'] ?? '-');
     }
     echo "\n";
 }

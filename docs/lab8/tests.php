@@ -1,22 +1,24 @@
 <?php
 
 /**
- * Tests of laboratory work 8. A tiny runner, no PHPUnit.
+ * Tests of laboratory work 8 (the type table of a PHP translator). A tiny runner, no PHPUnit.
  *   php docs/lab8/tests.php          prints one line per check and a summary (exit code 1 if something failed)
  *   php docs/lab8/tests.php json     prints all checks as JSON (used by the report)
  */
 
 declare(strict_types=1);
 
-use Lab8\ChainTable;
+use Lab8\ChainedNames;
 use Lab8\Hash;
-use Lab8\LabelTable;
+use Lab8\LinearList;
+use Lab8\OpenTable;
 use Lab8\Scanner;
-use Lab8\Tables;
+use Lab8\SortedList;
+use Lab8\TypeTable;
 
 require __DIR__ . '/src/bootstrap.php';
 
-/** @var array[] every check: table, case, expected, actual, ok */
+/** @var array[] every check: group, case, expected, actual, ok */
 $checks = [];
 $group = '';
 
@@ -35,349 +37,459 @@ function show(mixed $v): string
 function eq(string $case, mixed $expected, mixed $actual): void
 {
     global $checks, $group;
-    $checks[] = ['table' => $group, 'case' => $case, 'expected' => show($expected), 'actual' => show($actual), 'ok' => $expected === $actual];
+    $checks[] = ['group' => $group, 'case' => $case, 'expected' => show($expected), 'actual' => show($actual), 'ok' => $expected === $actual];
 }
 
-/** A check that the call throws an exception of the class (the message is shown). */
-function throws(string $case, callable $fn, string $class = LogicException::class): void
+/** A check that the call throws an exception of the class whose message contains the text. */
+function throws(string $case, callable $fn, string $text = '', string $class = LogicException::class): void
 {
     try {
         $fn();
-        eq($case, $class, 'no exception');
+        eq($case, "$class: $text", 'no exception');
     } catch (Throwable $e) {
-        eq($case, $class, $e instanceof $class ? $class : get_class($e));
+        $ok = $e instanceof $class && str_contains($e->getMessage(), $text);
+        eq($case, "$class: $text", $ok ? "$class: $text" : get_class($e) . ': ' . $e->getMessage());
     }
 }
 
-// ------------------------------------------------------------------------------------------------------------ Hash
-group('Hash functions');
+/** Names of the types in a list of ids. */
+function names(TypeTable $t, array $ids): array
+{
+    return array_map(fn (int $id) => $t->read($id, 'name'), $ids);
+}
+
+/** Scans a fragment and returns [table, scanner]. */
+function scan(string $code, bool $external = false): array
+{
+    $t = new TypeTable();
+    $s = new Scanner($t, $external);
+    $s->scan($code);
+    return [$t, $s];
+}
+
+function isPrime(int $n): bool
+{
+    for ($d = 2; $d * $d <= $n; $d++) {
+        if ($n % $d === 0) {
+            return false;
+        }
+    }
+    return $n > 1;
+}
+
+// ------------------------------------------------------------------------------------------ initialization
+group('Initialization');
+$t = new TypeTable();
+$builtin = array_filter($t->all(), fn (array $r) => $r['builtin']);
+eq('the static part: 18 types of the language and 23 predefined classes', [41, 41], [count($builtin), $t->count()]);
+$language = ['int', 'float', 'string', 'bool', 'true', 'false', 'null', 'array', 'object', 'callable', 'iterable', 'mixed', 'void', 'never', 'self', 'static', 'parent', 'resource'];
+eq('all 18 built-in types of PHP 8.4 are found', $language, array_values(array_filter($language, fn (string $n) => $t->find($n) !== null)));
+eq('kinds of int, array, null, mixed, self, resource', ['scalar', 'compound', 'special', 'special', 'relative', 'runtime'],
+    array_map(fn (string $n) => $t->read($t->find($n), 'kind'), ['int', 'array', 'null', 'mixed', 'self', 'resource']));
+eq('size of int is 8 bytes, bool 1, null 0, string depends on the value', [8, 1, 0, null],
+    array_map(fn (string $n) => $t->read($t->find($n), 'size'), ['int', 'bool', 'null', 'string']));
+eq('resource cannot be written in a declaration, int can', [false, true], [$t->read($t->find('resource'), 'declarable'), $t->read($t->find('int'), 'declarable')]);
+eq('built-in records are marked as the static part', true, $t->read($t->find('int'), 'builtin') && $t->read($t->find('Exception'), 'builtin'));
+eq('null and mixed accept null, int does not', [true, true, false],
+    array_map(fn (string $n) => $t->read($t->find($n), 'nullable'), ['null', 'mixed', 'int']));
+eq('the ids go from 0 in the order of initialization: int = 0, float = 1', [0, 1], [$t->find('int'), $t->find('float')]);
+eq('Exception implements Throwable, which extends Stringable', [true, true],
+    [$t->isSubclass($t->find('Exception'), $t->find('Throwable')), $t->isSubclass($t->find('Exception'), $t->find('Stringable'))]);
+$ia = $t->find('InvalidArgumentException');
+eq('InvalidArgumentException is a LogicException, which is an Exception', ['LogicException', 'Exception'],
+    [$t->read($t->read($ia, 'parent'), 'name'), $t->read($t->read($t->read($ia, 'parent'), 'parent'), 'name')]);
+eq('no user type exists after initialization', 0, count(array_filter($t->all(), fn (array $r) => !$r['builtin'])));
+
+// ------------------------------------------------------------------------------------------ names and aliases
+group('Names and aliases');
+eq('search is case-insensitive: INT, Int, int give one record', true, $t->find('INT') === $t->find('Int') && $t->find('Int') === $t->find('int'));
+eq('class names are case-insensitive too: exception', $t->find('Exception'), $t->find('exception'));
+eq('a leading backslash is ignored: \\Exception', $t->find('Exception'), $t->find('\\Exception'));
+eq('integer is not a type of a declaration', null, $t->find('integer'));
+eq('double is not a type of a declaration', null, $t->find('double'));
+eq('boolean is not a type of a declaration', null, $t->find('boolean'));
+eq('gettype() returns "integer": it is the type int', 'int', $t->read($t->alias('integer', 'gettype'), 'name'));
+eq('gettype() returns "double": it is the type float', 'float', $t->read($t->alias('double', 'gettype'), 'name'));
+eq('gettype() returns "boolean": it is the type bool', 'bool', $t->read($t->alias('boolean', 'gettype'), 'name'));
+eq('gettype() returns "NULL" (capital letters): it is the type null', 'null', $t->read($t->alias('NULL', 'gettype'), 'name'));
+eq('gettype() returns "resource (closed)": it is resource', 'resource', $t->read($t->alias('resource (closed)', 'gettype'), 'name'));
+eq('gettype() returns "unknown type": no type', null, $t->alias('unknown type', 'gettype'));
+eq('the names of gettype() are case-sensitive: "Integer" is not known', null, $t->alias('Integer', 'gettype'));
+eq('settype($v, "integer") means int', 'int', $t->read($t->alias('integer', 'settype'), 'name'));
+eq('settype($v, "Double") means float', 'float', $t->read($t->alias('Double', 'settype'), 'name'));
+eq('settype($v, "resource") is not allowed', null, $t->alias('resource', 'settype'));
+eq('the cast (boolean) means bool', 'bool', $t->read($t->alias('boolean', 'cast'), 'name'));
+eq('the cast (binary) means string', 'string', $t->read($t->alias('binary', 'cast'), 'name'));
+eq('the cast (real) was removed in PHP 8', null, $t->alias('real', 'cast'));
+eq('there is no cast to a class: (Exception)', null, $t->alias('Exception', 'cast'));
+
+// ------------------------------------------------------------------------------------------ search
+group('Search');
+$t = new TypeTable();
+eq('a name that is not in the table', null, $t->find('App\\Models\\Book'));
+$t->resetCounters();
+$t->find('int');
+eq('one search counts one search and at least one probe', [1, true], [$t->searches(), $t->probes() >= 1]);
+$ns = $t->add('App\\Models\\Book', 'class');
+eq('a full name is found', $ns, $t->find('app\\models\\BOOK'));
+eq('resolve: the name in the namespace goes first', $ns, $t->resolve('Book', 'App\\Models'));
+eq('resolve: a built-in name is found in a namespace too', $t->find('int'), $t->resolve('int', 'App\\Models'));
+eq('resolve: a leading backslash is the global name', $t->find('Exception'), $t->resolve('\\Exception', 'App\\Models'));
+eq('resolve: a name that is not there', null, $t->resolve('Author', 'App\\Models'));
+eq('resolve: a qualified name goes after the namespace: Models\\Book in App', $ns, $t->resolve('Models\\Book', 'App'));
+eq('resolve: a qualified name is not searched in the global namespace', null, $t->resolve('Models\\Book', 'Other'));
+eq('every record is in some chain: the count of the table equals the records of the chains', $t->count(), $t->stats()['records']);
+
+// ------------------------------------------------------------------------------------------ add
+group('Adding');
+$t = new TypeTable();
+$a = $t->add('App\\A', 'class');
+$i = $t->add('App\\I', 'interface');
+$tr = $t->add('App\\T', 'trait');
+$e = $t->add('App\\E', 'enum');
+eq('the new ids follow the last one: 41, 42, 43, 44', [41, 42, 43, 44], [$a, $i, $tr, $e]);
+eq('kinds of the new types', ['class', 'interface', 'trait', 'enum'], array_map(fn (int $x) => $t->read($x, 'kind'), [$a, $i, $tr, $e]));
+eq('a user type is not in the static part', false, $t->read($a, 'builtin'));
+eq('a trait is not a type of a declaration', [true, false], [$t->read($a, 'declarable'), $t->read($tr, 'declarable')]);
+throws('the same name twice: App\\A', fn () => $t->add('App\\A', 'class'), 'already declared');
+throws('the same name in other letters: app\\a', fn () => $t->add('app\\a', 'interface'), 'already declared');
+throws('a class named Int is not allowed', fn () => $t->add('Int', 'class'), 'reserved');
+throws('a class App\\Mixed is not allowed (the name is reserved in a namespace too)', fn () => $t->add('App\\Mixed', 'class'), 'reserved');
+throws('a class named self is not allowed', fn () => $t->add('self', 'class'), 'reserved');
+$integer = $t->add('integer', 'class');
+eq('a class named integer is allowed (it is only a name that gettype() returns)', 'class', $t->read($integer, 'kind'));
+$b = $t->add('App\\B', 'class', $a, [$i]);
+eq('a class with a parent and an interface', [$a, [$i]], [$t->read($b, 'parent'), $t->read($b, 'interfaces')]);
+throws('a class cannot extend an interface', fn () => $t->add('App\\C', 'class', $i), 'cannot extend interface');
+throws('a class cannot implement a class', fn () => $t->add('App\\C', 'class', null, [$a]), 'not an interface');
+throws('an interface cannot have a parent class', fn () => $t->add('App\\J', 'interface', $a), 'cannot extend a class');
+throws('an unknown kind', fn () => $t->add('App\\K', 'struct'), 'Unknown kind', InvalidArgumentException::class);
+eq('a failed add does not leave a record', null, $t->find('App\\C'));
+eq('the count: 41 + A, I, T, E, integer, B', 47, $t->count());
+$stub = $t->reference('App\\Later');
+eq('a type used before its declaration is a stub (defined = no)', [false, [$stub]], [$t->read($stub, 'defined'), $t->undefined()]);
+$user = $t->add('App\\User', 'class', $stub);
+eq('a class may extend a type that is declared later', $stub, $t->read($user, 'parent'));
+$completed = $t->add('App\\Later', 'class');
+eq('the declaration completes the stub: the id stays the same', [$stub, true, []], [$completed, $t->read($stub, 'defined'), $t->undefined()]);
+throws('after that the second declaration is an error', fn () => $t->add('App\\Later', 'class'), 'already declared');
+$x = $t->reference('App\\X');
+throws('a cycle: X extends Y, Y extends X', function () use ($t, $x) {
+    $y = $t->add('App\\Y', 'class', $x);
+    $t->add('App\\X', 'class', $y);
+}, 'own ancestor');
+eq('reference() of a known name returns the same id', $a, $t->reference('app\\a'));
+$f = $t->add('App\\F', 'class', null, [], '', ['final'], 7);
+eq('the modifiers and the line are kept', [['final'], 7], [$t->read($f, 'modifiers'), $t->read($f, 'line')]);
+
+// ------------------------------------------------------------------------------------------ read, write
+group('Read and write of an attribute');
+$t = new TypeTable();
+$a = $t->add('App\\A', 'class');
+eq('read the whole record: name and kind', ['App\\A', 'class'], [$t->read($a)['name'], $t->read($a)['kind']]);
+eq('read one attribute', 'app\\a', $t->read($a, 'key'));
+eq('an attribute that does not exist is null', null, $t->read($a, 'color'));
+throws('a record that does not exist', fn () => $t->read(9999), 'No type', OutOfBoundsException::class);
+$t->write($a, 'ident', 17);
+eq('write the link to the identifier table', 17, $t->read($a, 'ident'));
+$t->write($a, 'props', 3);
+eq('write the number of properties', 3, $t->read($a, 'props'));
+throws('the name cannot be written', fn () => $t->write($a, 'name', 'B'), 'cannot be written');
+throws('the kind cannot be written', fn () => $t->write($a, 'kind', 'trait'), 'cannot be written');
+throws('the static part is read-only: int', fn () => $t->write($t->find('int'), 'ident', 1), 'read-only');
+throws('write to a record that does not exist', fn () => $t->write(9999, 'ident', 1), 'No type', OutOfBoundsException::class);
+
+// ------------------------------------------------------------------------------------------ composite types
+group('Composite types');
+$t = new TypeTable();
+$int = $t->find('int');
+$string = $t->find('string');
+$null = $t->find('null');
+$A = $t->add('A', 'class');
+$B = $t->add('B', 'class');
+$I = $t->add('I', 'interface');
+$J = $t->add('J', 'interface');
+$q = $t->nullable($int);
+eq('?int: the name, the kind and the members', ['?int', 'nullable', [$int, $null]], [$t->read($q, 'name'), $t->read($q, 'kind'), $t->read($q, 'members')]);
+eq('the same ?int is not added twice', $q, $t->nullable($int));
+eq('?int and int|null are the same record', $q, $t->union([$null, $int]));
+eq('?int accepts null (the flag of the record)', true, $t->read($q, 'nullable'));
+$u = $t->union([$string, $int]);
+eq('int|string: the members are sorted, so the name does not depend on the order', ['int|string', $u], [$t->read($u, 'name'), $t->union([$int, $string])]);
+eq('a union without null does not accept null', false, $t->read($u, 'nullable'));
+$u3 = $t->union([$null, $int, $A]);
+eq('a union of three with null: A|int|null (null is last)', ['A|int|null', 'union', true], [$t->read($u3, 'name'), $t->read($u3, 'kind'), $t->read($u3, 'nullable')]);
+$and = $t->intersection([$J, $I]);
+eq('I&J: the name, the kind and the members (sorted)', ['I&J', 'intersection', [$I, $J]], [$t->read($and, 'name'), $t->read($and, 'kind'), $t->read($and, 'members')]);
+eq('J&I is the same record', $and, $t->intersection([$I, $J]));
+$dnf = $t->union([$and, $null]);
+eq('DNF: (I&J)|null', ['(I&J)|null', 'union', true], [$t->read($dnf, 'name'), $t->read($dnf, 'kind'), $t->read($dnf, 'nullable')]);
+eq('the composite types are in the dynamic part and have no scope', [false, ''], [$t->read($q, 'builtin'), $t->read($q, 'scope')]);
+throws('?null', fn () => $t->nullable($null), 'repeated');
+throws('?mixed', fn () => $t->nullable($t->find('mixed')), 'mixed cannot be a part');
+throws('?void', fn () => $t->nullable($t->find('void')), 'void cannot be a part');
+throws('int|never', fn () => $t->union([$int, $t->find('never')]), 'never cannot be a part');
+throws('int|resource', fn () => $t->union([$int, $t->find('resource')]), 'resource cannot be a part');
+throws('int|int', fn () => $t->union([$int, $int]), 'repeated');
+throws('one type in a union', fn () => $t->union([$int]), 'at least two');
+throws('a nested union', fn () => $t->union([$u, $A]), 'cannot contain the union');
+throws('bool|false is redundant', fn () => $t->union([$t->find('bool'), $t->find('false')]), 'redundant');
+throws('true|false must be bool', fn () => $t->union([$t->find('true'), $t->find('false')]), 'must be written as bool');
+throws('iterable|array is redundant', fn () => $t->union([$t->find('iterable'), $t->find('array')]), 'already contains');
+throws('object|A is redundant', fn () => $t->union([$t->find('object'), $A]), 'already contains');
+throws('a trait in a union', fn () => $t->union([$t->add('Tr', 'trait'), $int]), 'not a type');
+throws('int&string: scalars cannot be intersected', fn () => $t->intersection([$int, $string]), 'cannot be a part of an intersection');
+throws('I&I', fn () => $t->intersection([$I, $I]), 'repeated');
+throws('one type in an intersection', fn () => $t->intersection([$I]), 'at least two');
+eq('B|A has the sorted name A|B', 'A|B', $t->read($t->union([$B, $A]), 'name'));
+
+// ------------------------------------------------------------------------------------------ compatibility
+group('Compatibility of types');
+$t = new TypeTable();
+$f = fn (string $n) => $t->find($n);
+$Shape = $t->add('Shape', 'interface');
+$Base = $t->add('Base', 'class', null, [$Shape]);
+$Circle = $t->add('Circle', 'class', $Base);
+$Other = $t->add('Other', 'class');
+$Color = $t->add('Color', 'enum', null, [$f('UnitEnum')]);
+$Str = $t->add('Name', 'class', null, [$f('Stringable')]);
+$Tr = $t->add('Tr', 'trait');
+$cmp = [
+    ['int to int', 'int', 'int', true], ['int to float (the only conversion in strict mode)', 'float', 'int', true],
+    ['float to int is not allowed', 'int', 'float', false], ['string to int is not allowed in strict mode', 'int', 'string', false],
+    ['bool to int is not allowed in strict mode', 'int', 'bool', false], ['true to bool', 'bool', 'true', true],
+    ['false to bool', 'bool', 'false', true], ['bool to true is not allowed', 'true', 'bool', false],
+    ['true to false is not allowed', 'false', 'true', false], ['array to iterable', 'iterable', 'array', true],
+    ['iterable to array is not allowed', 'array', 'iterable', false], ['a class to object', 'object', 'Circle', true],
+    ['an enum to object', 'object', 'Color', true], ['array to object is not allowed', 'object', 'array', false],
+    ['a class to its parent', 'Base', 'Circle', true], ['a parent to its class is not allowed', 'Circle', 'Base', false],
+    ['a class to the interface of its parent', 'Shape', 'Circle', true], ['a class to an unrelated class', 'Other', 'Circle', false],
+    ['an enum to UnitEnum', 'UnitEnum', 'Color', true], ['an enum to BackedEnum is not allowed (it is not backed)', 'BackedEnum', 'Color', false],
+    ['Generator to iterable (it is a Traversable)', 'iterable', 'Generator', true], ['a class to iterable is not allowed', 'iterable', 'Circle', false],
+    ['Closure to callable', 'callable', 'Closure', true], ['string to callable is not decided by the type, so no', 'callable', 'string', false],
+    ['an Exception to Throwable', 'Throwable', 'Exception', true], ['a TypeError to Exception is not allowed', 'Exception', 'TypeError', false],
+    ['null to null', 'null', 'null', true], ['null to int is not allowed', 'int', 'null', false], ['null to a class is not allowed', 'Circle', 'null', false],
+    ['never to int', 'int', 'never', true], ['never to a class', 'Circle', 'never', true], ['never to void', 'void', 'never', true],
+    ['everything to mixed: int', 'mixed', 'int', true], ['everything to mixed: null', 'mixed', 'null', true], ['everything to mixed: a class', 'mixed', 'Circle', true],
+    ['void to mixed is not allowed (void is not a value)', 'mixed', 'void', false], ['void to void', 'void', 'void', true], ['int to void is not allowed', 'void', 'int', false],
+    ['mixed to int is not allowed', 'int', 'mixed', false], ['mixed to mixed', 'mixed', 'mixed', true],
+    ['a resource does not go to int', 'int', 'resource', false], ['a resource to mixed', 'mixed', 'resource', true],
+    ['a trait to the same trait (the same record)', 'Tr', 'Tr', true], ['a class to a trait is not allowed (a trait is not a type)', 'Tr', 'Circle', false],
+];
+foreach ($cmp as [$case, $to, $from, $expected]) {
+    eq("$case ($from to $to)", $expected, $t->accepts($f($to), $f($from)));
+}
+$int = $f('int');
+$null = $f('null');
+$qInt = $t->nullable($int);
+$qCircle = $t->nullable($Circle);
+$intStr = $t->union([$int, $f('string')]);
+$intFloat = $t->union([$int, $f('float')]);
+$both = $t->intersection([$Base, $Shape]);
+$dnf = $t->union([$both, $null]);
+$ex = [
+    ['null to ?int', $qInt, $null, true], ['int to ?int', $qInt, $int, true], ['string to ?int is not allowed', $qInt, $f('string'), false],
+    ['?int to int is not allowed', $int, $qInt, false], ['?int to mixed', $f('mixed'), $qInt, true], ['?int to ?int', $qInt, $qInt, true],
+    ['int to ?float (int becomes float)', $t->nullable($f('float')), $int, true], ['?Circle to ?Base', $t->nullable($Base), $qCircle, true],
+    ['?Base to ?Circle is not allowed', $qCircle, $t->nullable($Base), false], ['int to int|string', $intStr, $int, true],
+    ['bool to int|string is not allowed', $intStr, $f('bool'), false], ['int|string to int|string|null', $t->union([$int, $f('string'), $null]), $intStr, true],
+    ['int|string to int is not allowed (every member must fit)', $int, $intStr, false], ['int|float to float (every member fits)', $f('float'), $intFloat, true],
+    ['int|float to int is not allowed', $int, $intFloat, false], ['Circle to Base&Shape', $both, $Circle, true], ['Other to Base&Shape is not allowed', $both, $Other, false],
+    ['Base&Shape to Shape (one member is enough)', $Shape, $both, true], ['Base&Shape to Other is not allowed', $Other, $both, false],
+    ['null to (Base&Shape)|null', $dnf, $null, true], ['Circle to (Base&Shape)|null', $dnf, $Circle, true], ['Circle to Circle|Other', $t->union([$Circle, $Other]), $Circle, true],
+    ['Circle|Other to Base is not allowed', $Base, $t->union([$Circle, $Other]), false],
+];
+foreach ($ex as [$case, $to, $from, $expected]) {
+    eq($case, $expected, $t->accepts($to, $from));
+}
+eq('not strict: string to int is possible (the value decides)', true, $t->accepts($int, $f('string'), false));
+eq('not strict: bool to string is possible', true, $t->accepts($f('string'), $f('bool'), false));
+eq('not strict: array to string is not allowed', false, $t->accepts($f('string'), $f('array'), false));
+eq('not strict: a class with __toString (Stringable) to string', true, $t->accepts($f('string'), $Str, false));
+eq('strict: the same class to string is not allowed', false, $t->accepts($f('string'), $Str, true));
+eq('not strict: null to int is still not allowed', false, $t->accepts($int, $null, false));
+throws('self must be resolved first', fn () => $t->accepts($f('self'), $Circle), 'must be resolved');
+eq('isSubclass: Circle is a Shape (through Base)', true, $t->isSubclass($Circle, $Shape));
+eq('isSubclass: Shape is not a Circle', false, $t->isSubclass($Shape, $Circle));
+eq('isSubclass: a type is its own subtype', true, $t->isSubclass($Circle, $Circle));
+
+// ------------------------------------------------------------------------------------------ delete
+group('Deleting');
+$t = new TypeTable();
+$a = $t->add('A', 'class');
+$b = $t->add('B', 'class');
+$c = $t->add('C', 'class', $b);
+$qa = $t->nullable($a);
+$ab = $t->union([$a, $b]);
+$qint = $t->nullable($t->find('int'));
+$count = $t->count();
+$t->delete($a);
+eq('delete A: A and the composite types ?A and A|B go, ?int stays', [null, false, false, true], [$t->find('A'), $t->has($qa), $t->has($ab), $t->has($qint)]);
+eq('the ids of the other records do not change', [$b, $c, $qint], [$t->find('B'), $t->find('C'), $t->find('?int')]);
+eq('the count after the delete is smaller by three', $count - 3, $t->count());
+throws('B is the parent of C, so it stays', fn () => $t->delete($b), 'is used by');
+eq('after the failed delete B is still there', $b, $t->find('B'));
+$t->delete($c);
+$t->delete($b);
+eq('C first, then B: both are deleted', [null, null], [$t->find('B'), $t->find('C')]);
+throws('a built-in type cannot be deleted: int', fn () => $t->delete($t->find('int')), 'built-in');
+throws('a built-in class cannot be deleted: Exception', fn () => $t->delete($t->find('Exception')), 'built-in');
+throws('delete a record that does not exist', fn () => $t->delete(9999), 'No type', OutOfBoundsException::class);
+$new = $t->add('A', 'class');
+eq('a name can be declared again after the delete; it gets a new id, not the old one', true, $new > $c);
+$t = new TypeTable();
+$g = $t->add('Global', 'class');
+$l1 = $t->add('Local1', 'class', null, [], 'fn#1');
+$l2 = $t->add('Local2', 'class', $l1, [], 'fn#1');
+$other = $t->add('Other', 'class', null, [], 'fn#2');
+$qLocal = $t->nullable($l1);
+$removed = $t->deleteScope('fn#1');
+eq('delete the scope fn#1: the local classes and ?Local1 go, the names are reported', ['Local1', 'Local2', '?Local1'], $removed);
+eq('the other scope and the global type stay', [$g, $other], [$t->find('Global'), $t->find('Other')]);
+eq('the deleted scope has no types', [null, null, false], [$t->find('Local1'), $t->find('Local2'), $t->has($qLocal)]);
+eq('delete a scope that is empty', [], $t->deleteScope('fn#9'));
+throws('the global scope is not deleted', fn () => $t->deleteScope(''), 'global scope');
+$o2 = $t->add('Child', 'class', $other);
+throws('a type outside the scope depends on a type of the scope: nothing is deleted', fn () => $t->deleteScope('fn#2'), 'is used by');
+eq('after the refused delete both are still there', [$other, $o2], [$t->find('Other'), $t->find('Child')]);
+eq('user types left: Global, Other, Child', 3, count(array_filter($t->all(), fn (array $r) => !$r['builtin'])));
+
+// ------------------------------------------------------------------------------------------ reorganize
+group('Reorganization');
+$t = new TypeTable('pjw', 7);
+$ids = [];
+for ($k = 0; $k < 300; $k++) {
+    $ids["App\\Models\\Type$k"] = $t->add("App\\Models\\Type$k", 'class');
+}
+$before = $t->stats();
+$report = $t->reorganize();
+$after = $t->stats();
+eq('300 + 41 records: the count does not change', [341, 341], [$before['records'], $after['records']]);
+eq('with 7 buckets the longest chain is long', true, $before['longest'] > 30);
+eq('after the reorganization the number of buckets is prime and bigger', [true, true], [$after['buckets'] > 7, isPrime($after['buckets'])]);
+eq('the longest chain is much shorter now', true, $after['longest'] * 4 < $before['longest']);
+eq('the average probes of a search became smaller', true, $after['avg_probes'] < $before['avg_probes']);
+$same = true;
+foreach ($ids as $name => $id) {
+    $same = $same && $t->find($name) === $id;
+}
+eq('every user type has the same id and is still found', true, $same);
+eq('the static part is found too: int = 0', 0, $t->find('int'));
+eq('the report has the statistics before and after', [7, $after['buckets']], [$report['before']['buckets'], $report['after']['buckets']]);
+$t->reorganize(101, 'poly31');
+eq('another hash function and 101 buckets: the ids are the same', [$ids['App\\Models\\Type7'], 101], [$t->find('App\\Models\\Type7'), $t->stats()['buckets']]);
+$t->delete($ids['App\\Models\\Type5']);
+$t->reorganize();
+eq('after a delete and a reorganization: 340 records, the deleted one is not found', [340, null], [$t->count(), $t->find('App\\Models\\Type5')]);
+
+// ------------------------------------------------------------------------------------------ scanner
+group('Scanner: declarations');
+[$t, $s] = scan(file_get_contents(__DIR__ . '/sample.php'));
+$D = 'App\\Demo\\';
+eq('sample.php: no errors', [], $s->errors);
+eq('sample.php: the declared types in the order of the source', ["{$D}Status", "{$D}Shape", "{$D}Loggable", "{$D}Base", "{$D}Circle", "{$D}Cache", 'class@anonymous#1'], $s->declared);
+eq('the enum with a backing type implements BackedEnum', [$t->find('BackedEnum')], $t->read($t->find("{$D}Status"), 'interfaces'));
+eq('the interface Shape extends Countable (an import)', [$t->find('Countable')], $t->read($t->find("{$D}Shape"), 'interfaces'));
+eq('Base implements Shape and Stringable and uses the trait Loggable', [["{$D}Shape", 'Stringable'], ["{$D}Loggable"]],
+    [names($t, $t->read($t->find("{$D}Base"), 'interfaces')), names($t, $t->read($t->find("{$D}Base"), 'traits'))]);
+eq('Circle extends Base', "{$D}Base", $t->read($t->read($t->find("{$D}Circle"), 'parent'), 'name'));
+eq('Circle is a Shape and a Countable', [true, true], [$t->isSubclass($t->find("{$D}Circle"), $t->find("{$D}Shape")), $t->isSubclass($t->find("{$D}Circle"), $t->find('Countable'))]);
+eq('the modifiers: Base is abstract, Circle is final', [['abstract'], ['final']], [$t->read($t->find("{$D}Base"), 'modifiers'), $t->read($t->find("{$D}Circle"), 'modifiers')]);
+eq('the number of properties: Base 2, Circle 2 (promoted), Loggable 1', [2, 2, 1], array_map(fn (string $n) => $t->read($t->find($D . $n), 'props'), ['Base', 'Circle', 'Loggable']));
+eq('Cache is used (?Cache in the constructor of Circle) before its declaration: it was a stub, now it is defined and has a smaller id than ?Cache',
+    true, $t->read($t->find("{$D}Cache"), 'defined') && $t->find("{$D}Cache") < $t->find("?{$D}Cache"));
+eq('the anonymous class was deleted when the function probe ended', [null, ['class@anonymous#1']], [$t->find('class@anonymous#1'), $s->exits[0]['removed']]);
+eq('the import "DateTimeInterface as Moment": ?Moment is ?DateTimeInterface', 'DateTimeInterface', names($t, $t->read($t->find('?DateTimeInterface'), 'members'))[0]);
+eq('no type is waiting for its declaration', [], $t->undefined());
+group('Scanner: type expressions');
+eq('?string (a property of a trait)', 'nullable', $t->read($t->find('?string'), 'kind'));
+eq('int|string (a property)', 'union', $t->read($t->find('int|string'), 'kind'));
+eq('(Shape&Countable)|null (DNF)', 'union', $t->read($t->find("({$D}Shape&Countable)|null"), 'kind'));
+eq('Shape&Stringable (intersection)', 'intersection', $t->read($t->find("{$D}Shape&Stringable"), 'kind'));
+eq('iterable|bool is stored as bool|iterable', 'union', $t->read($t->find('bool|iterable'), 'kind'));
+eq('int|float is stored as float|int', 'union', $t->read($t->find('float|int'), 'kind'));
+eq('self|Cache|null inside Circle: self is Circle, so the union is Cache|Circle|null', 'union', $t->read($t->find("{$D}Cache|{$D}Circle|null"), 'kind'));
+eq('constructs counted by the scanner: parameters, returns, properties, casts, instanceof, catch', [12, 15, 6, 3, 2, 2],
+    [$s->constructs['parameter'], $s->constructs['return'], $s->constructs['property'], $s->constructs['cast'], $s->constructs['instanceof'], $s->constructs['catch']]);
+eq('settype($sum, "float") was read', 1, $s->constructs['settype']);
+eq('the log has the namespace line first', 'line 5: namespace App\\Demo', $s->log[0]);
+
+$checkErrors = function (string $case, string $code, array $expected, bool $external = false) {
+    [, $sc] = scan('<?php ' . $code, $external);
+    eq($case, $expected, $sc->errors);
+};
+$hint = ' (this is a name that gettype() returns, not a type of a declaration)';
+group('Scanner: errors');
+$checkErrors('an unknown type is reported at the end', 'function f(Decimal $d): void {}', ['type Decimal is used but never declared']);
+$checkErrors('integer is not a type: the hint about gettype()', 'function f(integer $n): void {}', ["type integer is used but never declared$hint"]);
+$checkErrors('double and boolean as types', 'function f(double $a, boolean $b) {}', ["type double is used but never declared$hint", "type boolean is used but never declared$hint"]);
+$checkErrors('the same class twice', 'class A {} class a {}', ['line 1: Type a is already declared']);
+$checkErrors('a class with a reserved name', 'class Mixed {}', ['line 1: The name Mixed is reserved for a built-in type']);
+$checkErrors('a class extends an interface', 'interface I {} class A extends I {}', ['line 1: A class cannot extend interface I']);
+$checkErrors('a class implements a class', 'class B {} class A implements B {}', ['line 1: B is a class, not an interface']);
+$checkErrors('?int|string', 'function f(?int|string $x) {}', ['line 1: ?A|B is not allowed, write A|B|null']);
+$checkErrors('A&B|C without parentheses', 'interface A {} interface B {} interface C {} function f(A&B|C $x) {}', ['line 1: an intersection inside a union needs parentheses']);
+$checkErrors('int&string', 'function f(int&string $x) {}', ['line 1: int cannot be a part of an intersection']);
+$checkErrors('mixed|null', 'function f(mixed|null $x) {}', ['line 1: mixed cannot be a part of a union']);
+$checkErrors('void in a union', 'function f(): void|int {}', ['line 1: void cannot be a part of a union']);
+$checkErrors('int|int', 'function f(int|int $x) {}', ['line 1: The type int is repeated in the union']);
+$checkErrors('bool|false', 'function f(bool|false $x) {}', ['line 1: bool|false is redundant']);
+$checkErrors('self outside a class', 'function f(self $x) {}', ['line 1: self is used outside a class or in a class without a parent']);
+$checkErrors('parent in a class without a parent', 'class A { function f(): parent {} }', ['line 1: parent is used outside a class or in a class without a parent']);
+$checkErrors('settype with a wrong name', '$x = 1; settype($x, "integr");', ["line 1: settype() does not know the type 'integr'"]);
+$checkErrors('a trait in a union', 'trait T {} function f(T|int $x) {}', ['line 1: The trait T is not a type']);
+$checkErrors('a cycle through a forward reference (B stays only mentioned)', 'class A extends B {} class B extends A {}', ['line 1: Type B would be its own ancestor', 'type B is used but never declared']);
+$checkErrors('a good fragment has no errors', 'interface I {} class A implements I { public function f(?I $i, int|string $x): static { return $this; } }', []);
+$checkErrors('external mode: an unknown parent is not an error', 'use Vendor\\Base; class A extends Base {}', [], true);
+
+group('Scanner: constructs');
+[$t, $s] = scan('<?php namespace N; use Other\\Thing as T2; use function strlen; class C extends \\Exception implements \\Countable { use \\Loggable; const int X = 1; public function count(): int { return (int) "5" + (float) 1 + (bool) 0; } }');
+eq('the class N\\C is declared', true, $t->find('N\\C') !== null);
+eq('the backslash name extends Exception (a built-in class)', 'Exception', $t->read($t->read($t->find('N\\C'), 'parent'), 'name'));
+eq('a trait that is not declared: a stub, linked to the class', ['Loggable'], names($t, $t->read($t->find('N\\C'), 'traits')));
+eq('a typed class constant (PHP 8.3) is counted', 1, $s->constructs['class constant']);
+eq('three casts are counted', 3, $s->constructs['cast']);
+eq('the undeclared types: Loggable', ['type Loggable is used but never declared'], $s->errors);
+[$t, $s] = scan('<?php namespace N; use Other\\Thing as T2; function f(T2 $a, \\Other\\Thing $b, Sub\\Name $c) {}');
+eq('an alias, a full name and a relative name become full names',
+    ['Other\\Thing', 'N\\Sub\\Name'], names($t, $t->undefined()));
+[$t, $s] = scan('<?php function f() { class Local {} if ($a instanceof Local) { new Local(); } try {} catch (\\RuntimeException | \\TypeError $e) {} } class After {}');
+eq('a class declared in a function is deleted at its end; the global one stays', [null, true], [$t->find('Local'), $t->find('After') !== null]);
+eq('instanceof, new and catch were counted', [1, 1, 2], [$s->constructs['instanceof'], $s->constructs['new'], $s->constructs['catch']]);
+eq('the exit of the scope is logged', [['scope' => 'fn#1 f', 'removed' => ['Local']]], $s->exits);
+[$t, $s] = scan('<?php enum Suit { case A; } enum Level: int { case One = 1; }');
+eq('a pure enum implements UnitEnum, a backed one BackedEnum', [[$t->find('UnitEnum')], [$t->find('BackedEnum')]], [$t->read($t->find('Suit'), 'interfaces'), $t->read($t->find('Level'), 'interfaces')]);
+[$t, $s] = scan('<?php class A { public function f() { return Foo::class; } } $x = A::class;');
+eq('Foo::class is not a class declaration', ['A'], $s->declared);
+[$t, $s] = scan('<?php function f(int $a, string ...$rest): void {} function g(array &$a, ?callable $c = null) {}');
+eq('parameters with ... and & and a default value: the types used', ['int', 'string', 'void', 'array', 'callable'], $s->uses);
+eq('...and the record ?callable exists', 'nullable', $t->read($t->find('?callable'), 'kind'));
+
+// ------------------------------------------------------------------------------------------ other structures, hash
+group('Other organizations');
+$keys = ['m', 'c', 'x', 'a', 'e', 'z', 'k'];
+foreach ([new LinearList(), new SortedList(), new OpenTable('pjw', 7), new ChainedNames('pjw', 7)] as $table) {
+    foreach ($keys as $k) {
+        $table->add($k);
+    }
+    $found = array_map(fn (string $k) => $table->find($k), [...$keys, 'q', 'b']);
+    eq('the structure ' . (new ReflectionClass($table))->getShortName() . ' finds the 7 keys and not q, b', [true, true, true, true, true, true, true, false, false], $found);
+}
+$lin = new LinearList();
+$sorted = new SortedList();
+foreach ($keys as $k) {
+    $lin->add($k);
+    $sorted->add($k);
+}
+$lin->find('k');
+$sorted->find('k');
+eq('search of the last key: 7 probes in the linear list; at most 3 in the binary search of 7 keys', [7, true], [$lin->stats()['probes'], $sorted->stats()['probes'] <= 3]);
+eq('the sorted list moves the tail at the adding in the middle (more moves than keys)', true, $sorted->stats()['moves'] > count($keys));
 eq("sum('ab') = 97 + 98", 195, Hash::sum('ab'));
 eq("poly31('ab') = 97 * 31 + 98", 3105, Hash::poly31('ab'));
-eq("pjw('a') = 97", 97, Hash::pjw('a'));
 eq("pjw('ab') = (97 << 4) + 98", 1650, Hash::pjw('ab'));
-eq("sum gives the same value for the anagrams abc and cba", true, Hash::sum('abc') === Hash::sum('cba'));
-eq("poly31 gives different values for abc and cba", true, Hash::poly31('abc') !== Hash::poly31('cba'));
-$inRange = true;
-foreach (Hash::NAMES as $fn) {
-    foreach (['$user', 'App\\Models\\Book', str_repeat('x', 300), ''] as $key) {
-        $inRange = $inRange && Hash::bucket($fn, $key, 61) >= 0 && Hash::bucket($fn, $key, 61) < 61;
-    }
-}
-eq('the bucket is always in 0..M-1 (3 functions, 4 keys, long and empty keys too)', true, $inRange);
-throws('an unknown hash function is refused', fn () => Hash::bucket('md5', 'a', 61), InvalidArgumentException::class);
-
-// ---------------------------------------------------------------------------------------------------- ChainTable
-group('Chain table (the core)');
-$c = new ChainTable('pjw', 7);
-$a = $c->add('alpha', ['v' => 1]);
-$b = $c->add('beta', ['v' => 2]);
-eq('find returns the id of an added key', $a, $c->find('alpha'));
-eq('find of a missing key is null', null, $c->find('gamma'));
-$a2 = $c->add('alpha', ['v' => 3]);
-eq('the newest record with the same key is found first', $a2, $c->find('alpha'));
-$c->delete($a2);
-eq('after deleting the newest record the older one is found again', $a, $c->find('alpha'));
-eq('has() of a deleted id is false', false, $c->has($a2));
-$c->write($b, 'v', 20);
-eq('write and read of an attribute', 20, $c->read($b, 'v'));
-$big = new ChainTable('pjw', 4);
-$ids = [];
-for ($i = 0; $i < 100; $i++) {
-    $ids["key$i"] = $big->add("key$i", ['n' => $i]);
-}
-$before = $big->stats()['avg_probes'];
-$big->reorganize(61);
-$after = $big->stats()['avg_probes'];
-eq('reorganize: 100 records in 4 buckets, then in 61: the average chain is shorter', true, $after < $before);
-eq('reorganize does not change the ids', $ids['key57'], $big->find('key57'));
-eq('reorganize keeps all records', 100, $big->count());
-eq('delete from the middle of a chain keeps the other records reachable', true, (function () {
-    $t = new ChainTable('sum', 1);        // one bucket: all in one chain
-    [$x, $y, $z] = [$t->add('x', []), $t->add('y', []), $t->add('z', [])];
-    $t->delete($y);
-    return $t->find('x') === $x && $t->find('z') === $z && $t->find('y') === null;
-})());
-throws('delete of an unknown id is refused', fn () => $c->delete(99), OutOfBoundsException::class);
-eq('nextPrime(60) = 61', 61, ChainTable::nextPrime(60));
-
-// ----------------------------------------------------------------------------------------------------- TypeTable
-group('Type table');
-$tb = new Tables();
-$ty = $tb->types;
-eq('18 built-in types', 18, $ty->count());
-eq('find int', true, $ty->find('int') !== null);
-eq('find is not case-sensitive: INT', $ty->find('int'), $ty->find('INT'));
-eq('find of an unknown type is null', null, $ty->find('Decimal'));
-eq('size of int is 8 bytes', 8, $ty->read($ty->find('int'), 'size'));
-eq('size of bool is 1 byte', 1, $ty->read($ty->find('bool'), 'size'));
-eq('string has no fixed size', null, $ty->read($ty->find('string'), 'size'));
-eq('resource cannot be written in a declaration', false, $ty->read($ty->find('resource'), 'declarable'));
-eq('kind of array is compound', 'compound', $ty->read($ty->find('array'), 'kind'));
-$ty->resetCounters();
-foreach ($ty->names() as $name) {
-    $ty->find($name);
-}
-eq('binary search: at most 5 probes per name for 18 types', true, $ty->probes / $ty->searches <= 5);
-eq('names() are sorted', true, ($n = $ty->names()) === (function () use ($n) { sort($n); return $n; })());
-$shape = $ty->addClass('Shape');
-$circle = $ty->addClass('Circle', $shape);
-eq('a new class gets the next id (after 18 built-in types and Shape)', 19, $circle);
-eq('the new class is found', $circle, $ty->find('circle'));
-eq('the parent of Circle is Shape', $shape, $ty->read($circle, 'parent'));
-throws('the same type declared twice is refused', fn () => $ty->addClass('SHAPE'));
-eq('int is accepted where float is required', true, $ty->accepts($ty->find('float'), $ty->find('int')));
-eq('float is not accepted where int is required', false, $ty->accepts($ty->find('int'), $ty->find('float')));
-eq('anything is accepted where mixed is required', true, $ty->accepts($ty->find('mixed'), $ty->find('string')));
-eq('a class is accepted where its parent is required', true, $ty->accepts($shape, $circle));
-eq('a parent is not accepted where its child is required', false, $ty->accepts($circle, $shape));
-eq('array is accepted where iterable is required', true, $ty->accepts($ty->find('iterable'), $ty->find('array')));
-eq('a class is accepted where object is required', true, $ty->accepts($ty->find('object'), $circle));
-eq('acceptsAny for the union string|false', true, $ty->acceptsAny([$ty->find('string'), $ty->find('false')], $ty->find('false')));
-throws('a built-in type cannot be deleted', fn () => $ty->delete($ty->find('int')));
-$ty->delete($circle);
-eq('a deleted user type is not found', null, $ty->find('Circle'));
-eq('other types are still found after the delete', true, $ty->find('Shape') === $shape && $ty->find('float') !== null);
-$ty->reorganize();
-eq('reorganize keeps the search working', $shape, $ty->find('Shape'));
-
-// ------------------------------------------------------------------------------------------------- ConstantTable
-group('Constant table');
-$tb = new Tables();
-$k = $tb->constants;
-$ty = $tb->types;
-eq('17 predefined constants', 17, count($k->all()));
-eq('PHP_INT_MAX has the real value', PHP_INT_MAX, $k->read($k->find('PHP_INT_MAX'), 'value'));
-eq('E_ALL has the real value', E_ALL, $k->read($k->find('E_ALL'), 'value'));
-eq('type of M_PI is float', $ty->find('float'), $k->read($k->find('M_PI'), 'type'));
-eq('type of PHP_EOL is string', $ty->find('string'), $k->read($k->find('PHP_EOL'), 'type'));
-eq('TRUE is found (true, false, null are not case-sensitive)', true, $k->read($k->find('TRUE'), 'value'));
-eq('php_int_max in the wrong case is not found', null, $k->find('php_int_max'));
-$l1 = $k->addLiteral(42);
-eq('the same literal is stored once', $l1, $k->addLiteral(42));
-eq('the string "42" is another literal than the number 42', true, $k->addLiteral('42') !== $l1);
-eq('type of the literal 1.5 is float', $ty->find('float'), $k->read($k->addLiteral(1.5), 'type'));
-eq('a literal is not found as a named constant', null, $k->find('int:42'));
-$limit = $k->addUser('LIMIT', 10);
-eq('a user constant is found and has the value', 10, $k->read($k->find('LIMIT'), 'value'));
-throws('a constant defined twice is refused', fn () => $k->addUser('LIMIT', 11));
-throws('a predefined constant is read-only', fn () => $k->write($k->find('M_PI'), 'value', 3));
-throws('a predefined constant cannot be deleted', fn () => $k->delete($k->find('M_PI')));
-$k->delete($limit);
-eq('a deleted user constant is not found', null, $k->find('LIMIT'));
-$before = $k->find('E_ALL');
-$k->reorganize(7);
-eq('reorganize keeps the ids', $before, $k->find('E_ALL'));
-
-// ----------------------------------------------------------------------------------------------- OperationTable
-group('Operation table');
-$tb = new Tables();
-$o = $tb->operations;
-$ty = $tb->types;
-eq('70 operations', 70, $o->count());
-eq('** is right-associative', 'right', $o->attr('**', 'assoc'));
-eq('+ is left-associative', 'left', $o->attr('+', 'assoc'));
-eq('< is non-associative', 'none', $o->attr('<', 'assoc'));
-eq('?? is right-associative', 'right', $o->attr('??', 'assoc'));
-eq('- has two forms: binary has arity 2', 2, $o->attr('-', 'arity', 'infix'));
-eq('- has two forms: unary has arity 1', 1, $o->attr('-', 'arity', 'prefix'));
-eq('++ prefix and postfix are different records', true, $o->find('++', 'prefix') !== $o->find('++', 'postfix'));
-eq('the ternary operator has arity 3', 3, $o->attr('? :', 'arity', 'ternary'));
-eq('an unknown operator is not found', null, $o->find('<<<'));
-eq('a lexeme with a wrong form is not found: * as prefix', null, $o->find('*', 'prefix'));
-eq('code generator of + is gen_add', 'gen_add', $o->attr('+', 'gen'));
-eq('result type of < is bool', $ty->find('bool'), $o->attr('<', 'result'));
-eq('result type of + depends on the operands', null, $o->attr('+', 'result'));
-$order = ['**', '*', '+', '<<', '.', '<', '==', '&', '^', '|', '&&', '||', '??', '=', 'and', 'xor', 'or'];
-$decreasing = true;
-for ($i = 1; $i < count($order); $i++) {
-    $decreasing = $decreasing && $o->attr($order[$i - 1], 'prec') > $o->attr($order[$i], 'prec');
-}
-eq('the precedence follows the PHP manual: ** * + << . < == & ^ | && || ?? = and xor or', true, $decreasing);
-eq('* binds tighter than +', true, $o->bindsTighter('*', '+'));
-eq('+ does not bind tighter than *', false, $o->bindsTighter('+', '*'));
-eq('+ binds tighter than . (PHP 8)', true, $o->bindsTighter('+', '.'));
-eq('a - b - c: the left - binds first', true, $o->bindsTighter('-', '-'));
-eq('a = b = c: the left = does not bind first', false, $o->bindsTighter('=', '='));
-eq('! binds tighter than *', true, $o->bindsTighter('!', '*', 'prefix', 'infix'));
-eq('= binds tighter than and', true, $o->bindsTighter('=', 'and'));
-eq('+ accepts (int, float)', true, $o->allows('+', 'infix', [$ty->find('int'), $ty->find('float')]));
-eq('+ does not accept (string, int)', false, $o->allows('+', 'infix', [$ty->find('string'), $ty->find('int')]));
-eq('. accepts (string, int)', true, $o->allows('.', 'infix', [$ty->find('string'), $ty->find('int')]));
-eq('% does not accept a float', false, $o->allows('%', 'infix', [$ty->find('float'), $ty->find('int')]));
-eq('! accepts an array', true, $o->allows('!', 'prefix', [$ty->find('array')]));
-eq('an operator with a wrong number of operands is refused', false, $o->allows('+', 'infix', [$ty->find('int')]));
-$o->resetCounters();
-foreach ($o->all() as $r) {
-    $o->find($r['lexeme'], $r['fix']);
-}
-eq('the average search takes less than 2 probes', true, $o->probes / $o->searches < 2);
-eq('the table is less than half full', true, $o->load() < 0.5);
-
-// -------------------------------------------------------------------------------------------- IdentifierTable
-group('Identifier table');
-$tb = new Tables();
-$id = $tb->identifiers;
-$ty = $tb->types;
-eq('25 keywords after the initialization', 25, $id->count());
-eq('class is a keyword', true, $id->isKeyword('class'));
-eq('keywords are not case-sensitive: FUNCTION', true, $id->isKeyword('FUNCTION'));
-eq('foo is not a keyword', false, $id->isKeyword('foo'));
-eq('group of the keyword goto is control', 'control', $id->read($id->find('goto'), 'ref'));
-$x = $id->add('$x', 'variable', [$ty->find('int')], [], null, true);
-eq('a declared variable is found', $x, $id->find('$x'));
-eq('the type attribute is a pointer to the type table', $ty->find('int'), $id->read($x, 'type')[0]);
-eq('the slot of the first variable is 0', 0, $id->read($x, 'addr'));
-eq('the slot of the second variable is 1', 1, $id->read($id->add('$y', 'variable'), 'addr'));
-throws('a second declaration in the same scope is refused', fn () => $id->add('$x', 'variable'));
-$id->write($x, 'initialized', false);
-eq('write and read of an attribute', false, $id->read($x, 'initialized'));
-throws('a keyword is read-only', fn () => $id->write($id->find('class'), 'kind', 'variable'));
-throws('a class cannot be named like a keyword', fn () => $id->add('interface', 'class', [], [], null, true, true));
-$id->enterScope('function');
-eq('a variable of the outer scope is not visible in a function', null, $id->find('$x'));
-eq('a keyword is visible in a function', true, $id->find('class') !== null);
-$inner = $id->add('$x', 'variable');
-eq('the same name in the function is a new record', true, $inner !== $x && $id->find('$x') === $inner);
-eq('the slot of a variable in a new scope starts from 0', 0, $id->read($inner, 'addr'));
-$f = $id->add('helper', 'function', [], [], null, true, true);
-eq('a function declared inside a function goes to the global scope', true, $id->find('helper') === $f);
-eq('depth of the scope is 1', 1, $id->depth());
-$removed = $id->exitScope();
-eq('exitScope returns the names that were deleted', ['$x'], $removed);
-eq('after the exit the outer $x is visible again', $x, $id->find('$x'));
-eq('the function declared inside survives the exit', $f, $id->find('helper'));
-throws('the global scope cannot be closed', fn () => $id->exitScope());
-$n = $id->count();
-$id->enterScope('function');
-$id->enterScope('closure');
-$id->add('$a', 'variable');
-$id->exitScope();
-$id->add('$b', 'variable');
-$id->exitScope();
-eq('nested scopes: after both exits the table has the same size', $n, $id->count());
-$big = new Lab8\IdentifierTable('pjw', 3);
-for ($i = 0; $i < 300; $i++) {
-    $big->add("\$v$i", 'variable', [], [], null, false, true);
-}
-$before = $big->stats()['avg_probes'];
-$big->reorganize();
-eq('reorganize: 300 records in 3 buckets, then in a bigger table: shorter chains', true, $big->stats()['avg_probes'] < $before);
-eq('reorganize keeps the records reachable', true, $big->find('$v299') !== null && $big->find('$v0') !== null);
-
-// ----------------------------------------------------------------------------------------------------- LabelTable
-group('Label table');
-$lt = new LabelTable();
-eq('a forward goto: the label is unknown yet', null, $lt->reference('end', 5));
-eq('a second forward goto to the same label', null, $lt->reference('end', 9));
-eq('the label is created as undefined', false, $lt->read('end', 'defined'));
-eq('define returns the instructions to fix up', [5, 9], $lt->define('end', 20, 7));
-$code = [5 => ['op' => 'goto', 'target' => null], 9 => ['op' => 'goto', 'target' => null]];
-LabelTable::patch($code, [5, 9], 20);
-eq('patch puts the address into the saved instructions', [20, 20], [$code[5]['target'], $code[9]['target']]);
-eq('a backward goto gets the address at once', 20, $lt->reference('end', 30));
-eq('attribute addr of the label', 20, $lt->read('end', 'addr'));
-eq('attribute line of the label', 7, $lt->read('end', 'line'));
-throws('a label defined twice is refused', fn () => $lt->define('end', 40));
-eq('a label that is not in the table is not found', null, $lt->find('other'));
-$lt->reference('lost', 3);
-$lt->define('alpha', 1);
-$lt->reorganize();
-eq('reorganize sorts the labels by name', ['alpha', 'end', 'lost'], array_column($lt->all(), 'name'));
-$lt->openFunction();
-eq('a closure has its own labels: the outer label is not visible', null, $lt->find('end'));
-$lt->reference('inner', 1);
-eq('closing the closure reports its undefined label', ['inner'], $lt->closeFunction());
-eq('the outer labels are back after the closure', true, $lt->find('end') !== null);
-eq('closing the function reports the undefined label of the function', ['lost'], $lt->closeFunction());
-eq('after the close the table is empty', 0, $lt->count());
-$lt->define('L1', 0, 0, 'generated');
-$lt->write('L1', 'addr', 4);
-eq('write of an attribute: the address of a generated label', 4, $lt->read('L1', 'addr'));
-eq('kind of a generated label', 'generated', $lt->read('L1', 'kind'));
-
-// -------------------------------------------------------------------------------------------- ProcedureTable
-group('Procedure table');
-$tb = new Tables();
-$p = $tb->procedures;
-$ty = $tb->types;
-$T = fn (string ...$names): array => array_map(fn (string $n) => $ty->find($n), $names);
-eq('8 built-in functions', 8, $p->count());
-eq('find is not case-sensitive: STRLEN', $p->find('strlen'), $p->find('STRLEN'));
-eq('find of an unknown function is null', null, $p->find('nothing'));
-$strlen = $p->find('strlen');
-eq('strlen has 1 parameter', 1, count($p->read($strlen, 'params')));
-eq('strlen returns int', $T('int'), $p->read($strlen, 'returns'));
-eq('origin of strlen is builtin', 'builtin', $p->read($strlen, 'origin'));
-eq('count takes 1 to 2 arguments', [1, 2], [$p->read($p->find('count'), 'min'), $p->read($p->find('count'), 'max')]);
-eq('sprintf has no upper limit (variadic)', null, $p->read($p->find('sprintf'), 'max'));
-eq('array_map needs at least 2 arguments', 2, $p->read($p->find('array_map'), 'min'));
-eq('json_encode returns string|false (two types)', $T('string', 'false'), $p->read($p->find('json_encode'), 'returns'));
-eq('call strlen(string) is correct', [], $p->checkCall($strlen, $T('string')));
-eq('call strlen(int): the type is wrong', ['argument 1 of strlen(): int is not accepted'], $p->checkCall($strlen, $T('int')));
-eq('call strlen(): too few arguments', ['strlen() needs at least 1 arguments, 0 given'], $p->checkCall($strlen, []));
-eq('call strlen(string, string): too many arguments', ['strlen() takes at most 1 arguments, 2 given'], $p->checkCall($strlen, $T('string', 'string')));
-eq('call sprintf(string, int, float, bool) is correct (variadic mixed)', [], $p->checkCall($p->find('sprintf'), $T('string', 'int', 'float', 'bool')));
-eq('call intdiv(int, int) is correct', [], $p->checkCall($p->find('intdiv'), $T('int', 'int')));
-eq('call intdiv(float, int): the first type is wrong', ['argument 1 of intdiv(): float is not accepted'], $p->checkCall($p->find('intdiv'), $T('float', 'int')));
-eq('call array_map(null, array) is correct (callable|null)', [], $p->checkCall($p->find('array_map'), $T('null', 'array')));
-eq('an argument of an unknown type (mixed) is not checked', [], $p->checkCall($strlen, $T('mixed')));
-$total = $p->addUser('total', [['name' => 'items', 'type' => $T('array'), 'optional' => false, 'variadic' => false, 'byRef' => false]], $T('int'), 10, 7);
-eq('a user function is found and has the address', 10, $p->read($p->find('Total'), 'addr'));
-eq('a function with a return type is a function', 'function', $p->read($total, 'kind'));
-eq('the link to the identifier table is kept', 7, $p->read($total, 'ident'));
-$log = $p->addUser('log', [], $T('void'));
-eq('a function that returns void is a procedure', 'procedure', $p->read($log, 'kind'));
-throws('a function declared twice is refused', fn () => $p->addUser('TOTAL', [], $T('int')));
-throws('a built-in function is read-only', fn () => $p->write($strlen, 'addr', 1));
-$p->write($log, 'addr', 55);
-eq('write of the address of a user function', 55, $p->read($log, 'addr'));
-$p->delete($log);
-eq('a deleted function is not found', null, $p->find('log'));
-throws('a built-in function cannot be deleted', fn () => $p->delete($strlen));
-$p->reorganize(7);
-eq('reorganize keeps the search working', $total, $p->find('total'));
-
-// --------------------------------------------------------------------------------------------------- Scanner
-group('Scanner (all tables together)');
-$tb = new Tables();
-$sc = new Scanner($tb);
-$sc->scan((string) file_get_contents(__DIR__ . '/sample.php'));
-eq('the sample has no errors', [], $sc->errors);
-eq('3 user types are added', 21, $tb->types->count());
-eq('Circle extends Base', $tb->types->find('Base'), $tb->types->read($tb->types->find('Circle'), 'parent'));
-eq('Circle has 4 members (property, constructor and 2 methods)', 4, $tb->types->read($tb->types->find('Circle'), 'members'));
-eq('LIMIT is a constant of type int with the value 10', [10, $tb->types->find('int')], [
-    $tb->constants->read($tb->constants->find('LIMIT'), 'value'), $tb->constants->read($tb->constants->find('LIMIT'), 'type')]);
-eq('the literal 0 is stored once although it is written 3 times', 1, count(array_filter($tb->constants->all(), fn (array $r) => $r['name'] === 'int:0')));
-eq('function total: 1 to 2 arguments, returns int', [1, 2, [$tb->types->find('int')]], (function () use ($tb) {
-    $r = $tb->procedures->read($tb->procedures->find('total'));
-    return [$r['min'], $r['max'], $r['returns']];
-})());
-eq('the closure is deleted from the procedure table at the end of its body', null, $tb->procedures->find('{closure}#1'));
-eq('the method Circle::area is in the procedure table', true, $tb->procedures->find('Circle::area') !== null);
-eq('the identifier of total points to its procedure and back', $tb->procedures->find('total'),
-    $tb->identifiers->read($tb->identifiers->find('total'), 'ref'));
-eq('the local variables of total are deleted', null, $tb->identifiers->find('$sum'));
-eq('a global variable of the top-level code is kept', true, $tb->identifiers->find('$count') !== null);
-eq('forward goto: the jump at address 13 is fixed up to the label at 17', 17, $sc->code[13]['target']);
-eq('the label table is empty at the end', 0, $tb->labels->count());
-eq('the first exit is the interface Shape with its method', ['class Shape', ['area']], [$sc->exits[0]['scope'], $sc->exits[0]['removed']]);
-eq('the operator ** (right, level 23) was met once', 1, $sc->operators['** (infix)'] ?? 0);
-eq('the language constant M_PI was used once', 1, $sc->constantUses['M_PI'] ?? 0);
-
-$bad = function (string $code) use ($tb): array {
-    $s = new Scanner(new Tables());
-    $s->scan($code);
-    return $s->errors;
-};
-eq('error: goto to a label that does not exist', ['label missing is used but never defined (in f)'], $bad('<?php function f(): void { goto missing; }'));
-eq('error: a variable that has no value yet', ['variable $x is used before it gets a value (line 1)'], $bad('<?php function f(): void { echo $x; }'));
-eq('error: a function declared twice', ['Function F is already declared (line 1)'], $bad('<?php function f(): void {} function F(): void {}'));
-eq('error: a call with a wrong argument type', ['argument 1 of strlen(): int is not accepted (line 1)'], $bad('<?php $n = strlen(5);'));
-eq('error: a call with too many arguments', ['intdiv() takes at most 2 arguments, 3 given (line 1)'], $bad('<?php $n = intdiv(1, 2, 3);'));
-eq('error: an unknown type', ['unknown type Decimal (line 1)'], $bad('<?php function f(Decimal $d): void {}'));
-eq('error: a constant defined twice', ['Constant A is already defined (line 1)'], $bad('<?php const A = 1; const A = 2;'));
-eq('a label that is defined before the goto (backward jump) has no error', [], $bad('<?php function f(): void { top: $i = 1; goto top; }'));
+eq('sum gives the same value for the anagrams abc and cba, poly31 does not', [true, true], [Hash::sum('abc') === Hash::sum('cba'), Hash::poly31('abc') !== Hash::poly31('cba')]);
+throws('an unknown hash function', fn () => Hash::bucket('md5', 'a', 7), 'Unknown hash', InvalidArgumentException::class);
 
 // ---------------------------------------------------------------------------------------------------- result
 $failed = array_filter($checks, fn (array $c) => !$c['ok']);
@@ -386,16 +498,16 @@ if (($argv[1] ?? '') === 'json') {
     exit($failed ? 1 : 0);
 }
 foreach ($checks as $n => $c) {
-    printf("%s %3d  %-26s %s\n", $c['ok'] ? 'ok  ' : 'FAIL', $n + 1, $c['table'], $c['case']);
+    printf("%s %3d  %-28s %s\n", $c['ok'] ? 'ok  ' : 'FAIL', $n + 1, $c['group'], $c['case']);
     $c['ok'] || printf("          expected %s\n          actual   %s\n", $c['expected'], $c['actual']);
 }
 $byGroup = [];
 foreach ($checks as $c) {
-    $byGroup[$c['table']][] = $c['ok'];
+    $byGroup[$c['group']][] = $c['ok'];
 }
 echo "\n";
 foreach ($byGroup as $name => $oks) {
-    printf("%-30s %2d checks, %2d passed\n", $name, count($oks), count(array_filter($oks)));
+    printf("%-30s %3d checks, %3d passed\n", $name, count($oks), count(array_filter($oks)));
 }
 printf("\nTotal: %d checks, %d passed, %d failed\n", count($checks), count($checks) - count($failed), count($failed));
 exit($failed ? 1 : 0);

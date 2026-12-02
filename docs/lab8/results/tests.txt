@@ -1,204 +1,294 @@
-ok     1  Hash functions             sum('ab') = 97 + 98
-ok     2  Hash functions             poly31('ab') = 97 * 31 + 98
-ok     3  Hash functions             pjw('a') = 97
-ok     4  Hash functions             pjw('ab') = (97 << 4) + 98
-ok     5  Hash functions             sum gives the same value for the anagrams abc and cba
-ok     6  Hash functions             poly31 gives different values for abc and cba
-ok     7  Hash functions             the bucket is always in 0..M-1 (3 functions, 4 keys, long and empty keys too)
-ok     8  Hash functions             an unknown hash function is refused
-ok     9  Chain table (the core)     find returns the id of an added key
-ok    10  Chain table (the core)     find of a missing key is null
-ok    11  Chain table (the core)     the newest record with the same key is found first
-ok    12  Chain table (the core)     after deleting the newest record the older one is found again
-ok    13  Chain table (the core)     has() of a deleted id is false
-ok    14  Chain table (the core)     write and read of an attribute
-ok    15  Chain table (the core)     reorganize: 100 records in 4 buckets, then in 61: the average chain is shorter
-ok    16  Chain table (the core)     reorganize does not change the ids
-ok    17  Chain table (the core)     reorganize keeps all records
-ok    18  Chain table (the core)     delete from the middle of a chain keeps the other records reachable
-ok    19  Chain table (the core)     delete of an unknown id is refused
-ok    20  Chain table (the core)     nextPrime(60) = 61
-ok    21  Type table                 18 built-in types
-ok    22  Type table                 find int
-ok    23  Type table                 find is not case-sensitive: INT
-ok    24  Type table                 find of an unknown type is null
-ok    25  Type table                 size of int is 8 bytes
-ok    26  Type table                 size of bool is 1 byte
-ok    27  Type table                 string has no fixed size
-ok    28  Type table                 resource cannot be written in a declaration
-ok    29  Type table                 kind of array is compound
-ok    30  Type table                 binary search: at most 5 probes per name for 18 types
-ok    31  Type table                 names() are sorted
-ok    32  Type table                 a new class gets the next id (after 18 built-in types and Shape)
-ok    33  Type table                 the new class is found
-ok    34  Type table                 the parent of Circle is Shape
-ok    35  Type table                 the same type declared twice is refused
-ok    36  Type table                 int is accepted where float is required
-ok    37  Type table                 float is not accepted where int is required
-ok    38  Type table                 anything is accepted where mixed is required
-ok    39  Type table                 a class is accepted where its parent is required
-ok    40  Type table                 a parent is not accepted where its child is required
-ok    41  Type table                 array is accepted where iterable is required
-ok    42  Type table                 a class is accepted where object is required
-ok    43  Type table                 acceptsAny for the union string|false
-ok    44  Type table                 a built-in type cannot be deleted
-ok    45  Type table                 a deleted user type is not found
-ok    46  Type table                 other types are still found after the delete
-ok    47  Type table                 reorganize keeps the search working
-ok    48  Constant table             17 predefined constants
-ok    49  Constant table             PHP_INT_MAX has the real value
-ok    50  Constant table             E_ALL has the real value
-ok    51  Constant table             type of M_PI is float
-ok    52  Constant table             type of PHP_EOL is string
-ok    53  Constant table             TRUE is found (true, false, null are not case-sensitive)
-ok    54  Constant table             php_int_max in the wrong case is not found
-ok    55  Constant table             the same literal is stored once
-ok    56  Constant table             the string "42" is another literal than the number 42
-ok    57  Constant table             type of the literal 1.5 is float
-ok    58  Constant table             a literal is not found as a named constant
-ok    59  Constant table             a user constant is found and has the value
-ok    60  Constant table             a constant defined twice is refused
-ok    61  Constant table             a predefined constant is read-only
-ok    62  Constant table             a predefined constant cannot be deleted
-ok    63  Constant table             a deleted user constant is not found
-ok    64  Constant table             reorganize keeps the ids
-ok    65  Operation table            70 operations
-ok    66  Operation table            ** is right-associative
-ok    67  Operation table            + is left-associative
-ok    68  Operation table            < is non-associative
-ok    69  Operation table            ?? is right-associative
-ok    70  Operation table            - has two forms: binary has arity 2
-ok    71  Operation table            - has two forms: unary has arity 1
-ok    72  Operation table            ++ prefix and postfix are different records
-ok    73  Operation table            the ternary operator has arity 3
-ok    74  Operation table            an unknown operator is not found
-ok    75  Operation table            a lexeme with a wrong form is not found: * as prefix
-ok    76  Operation table            code generator of + is gen_add
-ok    77  Operation table            result type of < is bool
-ok    78  Operation table            result type of + depends on the operands
-ok    79  Operation table            the precedence follows the PHP manual: ** * + << . < == & ^ | && || ?? = and xor or
-ok    80  Operation table            * binds tighter than +
-ok    81  Operation table            + does not bind tighter than *
-ok    82  Operation table            + binds tighter than . (PHP 8)
-ok    83  Operation table            a - b - c: the left - binds first
-ok    84  Operation table            a = b = c: the left = does not bind first
-ok    85  Operation table            ! binds tighter than *
-ok    86  Operation table            = binds tighter than and
-ok    87  Operation table            + accepts (int, float)
-ok    88  Operation table            + does not accept (string, int)
-ok    89  Operation table            . accepts (string, int)
-ok    90  Operation table            % does not accept a float
-ok    91  Operation table            ! accepts an array
-ok    92  Operation table            an operator with a wrong number of operands is refused
-ok    93  Operation table            the average search takes less than 2 probes
-ok    94  Operation table            the table is less than half full
-ok    95  Identifier table           25 keywords after the initialization
-ok    96  Identifier table           class is a keyword
-ok    97  Identifier table           keywords are not case-sensitive: FUNCTION
-ok    98  Identifier table           foo is not a keyword
-ok    99  Identifier table           group of the keyword goto is control
-ok   100  Identifier table           a declared variable is found
-ok   101  Identifier table           the type attribute is a pointer to the type table
-ok   102  Identifier table           the slot of the first variable is 0
-ok   103  Identifier table           the slot of the second variable is 1
-ok   104  Identifier table           a second declaration in the same scope is refused
-ok   105  Identifier table           write and read of an attribute
-ok   106  Identifier table           a keyword is read-only
-ok   107  Identifier table           a class cannot be named like a keyword
-ok   108  Identifier table           a variable of the outer scope is not visible in a function
-ok   109  Identifier table           a keyword is visible in a function
-ok   110  Identifier table           the same name in the function is a new record
-ok   111  Identifier table           the slot of a variable in a new scope starts from 0
-ok   112  Identifier table           a function declared inside a function goes to the global scope
-ok   113  Identifier table           depth of the scope is 1
-ok   114  Identifier table           exitScope returns the names that were deleted
-ok   115  Identifier table           after the exit the outer $x is visible again
-ok   116  Identifier table           the function declared inside survives the exit
-ok   117  Identifier table           the global scope cannot be closed
-ok   118  Identifier table           nested scopes: after both exits the table has the same size
-ok   119  Identifier table           reorganize: 300 records in 3 buckets, then in a bigger table: shorter chains
-ok   120  Identifier table           reorganize keeps the records reachable
-ok   121  Label table                a forward goto: the label is unknown yet
-ok   122  Label table                a second forward goto to the same label
-ok   123  Label table                the label is created as undefined
-ok   124  Label table                define returns the instructions to fix up
-ok   125  Label table                patch puts the address into the saved instructions
-ok   126  Label table                a backward goto gets the address at once
-ok   127  Label table                attribute addr of the label
-ok   128  Label table                attribute line of the label
-ok   129  Label table                a label defined twice is refused
-ok   130  Label table                a label that is not in the table is not found
-ok   131  Label table                reorganize sorts the labels by name
-ok   132  Label table                a closure has its own labels: the outer label is not visible
-ok   133  Label table                closing the closure reports its undefined label
-ok   134  Label table                the outer labels are back after the closure
-ok   135  Label table                closing the function reports the undefined label of the function
-ok   136  Label table                after the close the table is empty
-ok   137  Label table                write of an attribute: the address of a generated label
-ok   138  Label table                kind of a generated label
-ok   139  Procedure table            8 built-in functions
-ok   140  Procedure table            find is not case-sensitive: STRLEN
-ok   141  Procedure table            find of an unknown function is null
-ok   142  Procedure table            strlen has 1 parameter
-ok   143  Procedure table            strlen returns int
-ok   144  Procedure table            origin of strlen is builtin
-ok   145  Procedure table            count takes 1 to 2 arguments
-ok   146  Procedure table            sprintf has no upper limit (variadic)
-ok   147  Procedure table            array_map needs at least 2 arguments
-ok   148  Procedure table            json_encode returns string|false (two types)
-ok   149  Procedure table            call strlen(string) is correct
-ok   150  Procedure table            call strlen(int): the type is wrong
-ok   151  Procedure table            call strlen(): too few arguments
-ok   152  Procedure table            call strlen(string, string): too many arguments
-ok   153  Procedure table            call sprintf(string, int, float, bool) is correct (variadic mixed)
-ok   154  Procedure table            call intdiv(int, int) is correct
-ok   155  Procedure table            call intdiv(float, int): the first type is wrong
-ok   156  Procedure table            call array_map(null, array) is correct (callable|null)
-ok   157  Procedure table            an argument of an unknown type (mixed) is not checked
-ok   158  Procedure table            a user function is found and has the address
-ok   159  Procedure table            a function with a return type is a function
-ok   160  Procedure table            the link to the identifier table is kept
-ok   161  Procedure table            a function that returns void is a procedure
-ok   162  Procedure table            a function declared twice is refused
-ok   163  Procedure table            a built-in function is read-only
-ok   164  Procedure table            write of the address of a user function
-ok   165  Procedure table            a deleted function is not found
-ok   166  Procedure table            a built-in function cannot be deleted
-ok   167  Procedure table            reorganize keeps the search working
-ok   168  Scanner (all tables together) the sample has no errors
-ok   169  Scanner (all tables together) 3 user types are added
-ok   170  Scanner (all tables together) Circle extends Base
-ok   171  Scanner (all tables together) Circle has 4 members (property, constructor and 2 methods)
-ok   172  Scanner (all tables together) LIMIT is a constant of type int with the value 10
-ok   173  Scanner (all tables together) the literal 0 is stored once although it is written 3 times
-ok   174  Scanner (all tables together) function total: 1 to 2 arguments, returns int
-ok   175  Scanner (all tables together) the closure is deleted from the procedure table at the end of its body
-ok   176  Scanner (all tables together) the method Circle::area is in the procedure table
-ok   177  Scanner (all tables together) the identifier of total points to its procedure and back
-ok   178  Scanner (all tables together) the local variables of total are deleted
-ok   179  Scanner (all tables together) a global variable of the top-level code is kept
-ok   180  Scanner (all tables together) forward goto: the jump at address 13 is fixed up to the label at 17
-ok   181  Scanner (all tables together) the label table is empty at the end
-ok   182  Scanner (all tables together) the first exit is the interface Shape with its method
-ok   183  Scanner (all tables together) the operator ** (right, level 23) was met once
-ok   184  Scanner (all tables together) the language constant M_PI was used once
-ok   185  Scanner (all tables together) error: goto to a label that does not exist
-ok   186  Scanner (all tables together) error: a variable that has no value yet
-ok   187  Scanner (all tables together) error: a function declared twice
-ok   188  Scanner (all tables together) error: a call with a wrong argument type
-ok   189  Scanner (all tables together) error: a call with too many arguments
-ok   190  Scanner (all tables together) error: an unknown type
-ok   191  Scanner (all tables together) error: a constant defined twice
-ok   192  Scanner (all tables together) a label that is defined before the goto (backward jump) has no error
+ok     1  Initialization               the static part: 18 types of the language and 23 predefined classes
+ok     2  Initialization               all 18 built-in types of PHP 8.4 are found
+ok     3  Initialization               kinds of int, array, null, mixed, self, resource
+ok     4  Initialization               size of int is 8 bytes, bool 1, null 0, string depends on the value
+ok     5  Initialization               resource cannot be written in a declaration, int can
+ok     6  Initialization               built-in records are marked as the static part
+ok     7  Initialization               null and mixed accept null, int does not
+ok     8  Initialization               the ids go from 0 in the order of initialization: int = 0, float = 1
+ok     9  Initialization               Exception implements Throwable, which extends Stringable
+ok    10  Initialization               InvalidArgumentException is a LogicException, which is an Exception
+ok    11  Initialization               no user type exists after initialization
+ok    12  Names and aliases            search is case-insensitive: INT, Int, int give one record
+ok    13  Names and aliases            class names are case-insensitive too: exception
+ok    14  Names and aliases            a leading backslash is ignored: \Exception
+ok    15  Names and aliases            integer is not a type of a declaration
+ok    16  Names and aliases            double is not a type of a declaration
+ok    17  Names and aliases            boolean is not a type of a declaration
+ok    18  Names and aliases            gettype() returns "integer": it is the type int
+ok    19  Names and aliases            gettype() returns "double": it is the type float
+ok    20  Names and aliases            gettype() returns "boolean": it is the type bool
+ok    21  Names and aliases            gettype() returns "NULL" (capital letters): it is the type null
+ok    22  Names and aliases            gettype() returns "resource (closed)": it is resource
+ok    23  Names and aliases            gettype() returns "unknown type": no type
+ok    24  Names and aliases            the names of gettype() are case-sensitive: "Integer" is not known
+ok    25  Names and aliases            settype($v, "integer") means int
+ok    26  Names and aliases            settype($v, "Double") means float
+ok    27  Names and aliases            settype($v, "resource") is not allowed
+ok    28  Names and aliases            the cast (boolean) means bool
+ok    29  Names and aliases            the cast (binary) means string
+ok    30  Names and aliases            the cast (real) was removed in PHP 8
+ok    31  Names and aliases            there is no cast to a class: (Exception)
+ok    32  Search                       a name that is not in the table
+ok    33  Search                       one search counts one search and at least one probe
+ok    34  Search                       a full name is found
+ok    35  Search                       resolve: the name in the namespace goes first
+ok    36  Search                       resolve: a built-in name is found in a namespace too
+ok    37  Search                       resolve: a leading backslash is the global name
+ok    38  Search                       resolve: a name that is not there
+ok    39  Search                       resolve: a qualified name goes after the namespace: Models\Book in App
+ok    40  Search                       resolve: a qualified name is not searched in the global namespace
+ok    41  Search                       every record is in some chain: the count of the table equals the records of the chains
+ok    42  Adding                       the new ids follow the last one: 41, 42, 43, 44
+ok    43  Adding                       kinds of the new types
+ok    44  Adding                       a user type is not in the static part
+ok    45  Adding                       a trait is not a type of a declaration
+ok    46  Adding                       the same name twice: App\A
+ok    47  Adding                       the same name in other letters: app\a
+ok    48  Adding                       a class named Int is not allowed
+ok    49  Adding                       a class App\Mixed is not allowed (the name is reserved in a namespace too)
+ok    50  Adding                       a class named self is not allowed
+ok    51  Adding                       a class named integer is allowed (it is only a name that gettype() returns)
+ok    52  Adding                       a class with a parent and an interface
+ok    53  Adding                       a class cannot extend an interface
+ok    54  Adding                       a class cannot implement a class
+ok    55  Adding                       an interface cannot have a parent class
+ok    56  Adding                       an unknown kind
+ok    57  Adding                       a failed add does not leave a record
+ok    58  Adding                       the count: 41 + A, I, T, E, integer, B
+ok    59  Adding                       a type used before its declaration is a stub (defined = no)
+ok    60  Adding                       a class may extend a type that is declared later
+ok    61  Adding                       the declaration completes the stub: the id stays the same
+ok    62  Adding                       after that the second declaration is an error
+ok    63  Adding                       a cycle: X extends Y, Y extends X
+ok    64  Adding                       reference() of a known name returns the same id
+ok    65  Adding                       the modifiers and the line are kept
+ok    66  Read and write of an attribute read the whole record: name and kind
+ok    67  Read and write of an attribute read one attribute
+ok    68  Read and write of an attribute an attribute that does not exist is null
+ok    69  Read and write of an attribute a record that does not exist
+ok    70  Read and write of an attribute write the link to the identifier table
+ok    71  Read and write of an attribute write the number of properties
+ok    72  Read and write of an attribute the name cannot be written
+ok    73  Read and write of an attribute the kind cannot be written
+ok    74  Read and write of an attribute the static part is read-only: int
+ok    75  Read and write of an attribute write to a record that does not exist
+ok    76  Composite types              ?int: the name, the kind and the members
+ok    77  Composite types              the same ?int is not added twice
+ok    78  Composite types              ?int and int|null are the same record
+ok    79  Composite types              ?int accepts null (the flag of the record)
+ok    80  Composite types              int|string: the members are sorted, so the name does not depend on the order
+ok    81  Composite types              a union without null does not accept null
+ok    82  Composite types              a union of three with null: A|int|null (null is last)
+ok    83  Composite types              I&J: the name, the kind and the members (sorted)
+ok    84  Composite types              J&I is the same record
+ok    85  Composite types              DNF: (I&J)|null
+ok    86  Composite types              the composite types are in the dynamic part and have no scope
+ok    87  Composite types              ?null
+ok    88  Composite types              ?mixed
+ok    89  Composite types              ?void
+ok    90  Composite types              int|never
+ok    91  Composite types              int|resource
+ok    92  Composite types              int|int
+ok    93  Composite types              one type in a union
+ok    94  Composite types              a nested union
+ok    95  Composite types              bool|false is redundant
+ok    96  Composite types              true|false must be bool
+ok    97  Composite types              iterable|array is redundant
+ok    98  Composite types              object|A is redundant
+ok    99  Composite types              a trait in a union
+ok   100  Composite types              int&string: scalars cannot be intersected
+ok   101  Composite types              I&I
+ok   102  Composite types              one type in an intersection
+ok   103  Composite types              B|A has the sorted name A|B
+ok   104  Compatibility of types       int to int (int to int)
+ok   105  Compatibility of types       int to float (the only conversion in strict mode) (int to float)
+ok   106  Compatibility of types       float to int is not allowed (float to int)
+ok   107  Compatibility of types       string to int is not allowed in strict mode (string to int)
+ok   108  Compatibility of types       bool to int is not allowed in strict mode (bool to int)
+ok   109  Compatibility of types       true to bool (true to bool)
+ok   110  Compatibility of types       false to bool (false to bool)
+ok   111  Compatibility of types       bool to true is not allowed (bool to true)
+ok   112  Compatibility of types       true to false is not allowed (true to false)
+ok   113  Compatibility of types       array to iterable (array to iterable)
+ok   114  Compatibility of types       iterable to array is not allowed (iterable to array)
+ok   115  Compatibility of types       a class to object (Circle to object)
+ok   116  Compatibility of types       an enum to object (Color to object)
+ok   117  Compatibility of types       array to object is not allowed (array to object)
+ok   118  Compatibility of types       a class to its parent (Circle to Base)
+ok   119  Compatibility of types       a parent to its class is not allowed (Base to Circle)
+ok   120  Compatibility of types       a class to the interface of its parent (Circle to Shape)
+ok   121  Compatibility of types       a class to an unrelated class (Circle to Other)
+ok   122  Compatibility of types       an enum to UnitEnum (Color to UnitEnum)
+ok   123  Compatibility of types       an enum to BackedEnum is not allowed (it is not backed) (Color to BackedEnum)
+ok   124  Compatibility of types       Generator to iterable (it is a Traversable) (Generator to iterable)
+ok   125  Compatibility of types       a class to iterable is not allowed (Circle to iterable)
+ok   126  Compatibility of types       Closure to callable (Closure to callable)
+ok   127  Compatibility of types       string to callable is not decided by the type, so no (string to callable)
+ok   128  Compatibility of types       an Exception to Throwable (Exception to Throwable)
+ok   129  Compatibility of types       a TypeError to Exception is not allowed (TypeError to Exception)
+ok   130  Compatibility of types       null to null (null to null)
+ok   131  Compatibility of types       null to int is not allowed (null to int)
+ok   132  Compatibility of types       null to a class is not allowed (null to Circle)
+ok   133  Compatibility of types       never to int (never to int)
+ok   134  Compatibility of types       never to a class (never to Circle)
+ok   135  Compatibility of types       never to void (never to void)
+ok   136  Compatibility of types       everything to mixed: int (int to mixed)
+ok   137  Compatibility of types       everything to mixed: null (null to mixed)
+ok   138  Compatibility of types       everything to mixed: a class (Circle to mixed)
+ok   139  Compatibility of types       void to mixed is not allowed (void is not a value) (void to mixed)
+ok   140  Compatibility of types       void to void (void to void)
+ok   141  Compatibility of types       int to void is not allowed (int to void)
+ok   142  Compatibility of types       mixed to int is not allowed (mixed to int)
+ok   143  Compatibility of types       mixed to mixed (mixed to mixed)
+ok   144  Compatibility of types       a resource does not go to int (resource to int)
+ok   145  Compatibility of types       a resource to mixed (resource to mixed)
+ok   146  Compatibility of types       a trait to the same trait (the same record) (Tr to Tr)
+ok   147  Compatibility of types       a class to a trait is not allowed (a trait is not a type) (Circle to Tr)
+ok   148  Compatibility of types       null to ?int
+ok   149  Compatibility of types       int to ?int
+ok   150  Compatibility of types       string to ?int is not allowed
+ok   151  Compatibility of types       ?int to int is not allowed
+ok   152  Compatibility of types       ?int to mixed
+ok   153  Compatibility of types       ?int to ?int
+ok   154  Compatibility of types       int to ?float (int becomes float)
+ok   155  Compatibility of types       ?Circle to ?Base
+ok   156  Compatibility of types       ?Base to ?Circle is not allowed
+ok   157  Compatibility of types       int to int|string
+ok   158  Compatibility of types       bool to int|string is not allowed
+ok   159  Compatibility of types       int|string to int|string|null
+ok   160  Compatibility of types       int|string to int is not allowed (every member must fit)
+ok   161  Compatibility of types       int|float to float (every member fits)
+ok   162  Compatibility of types       int|float to int is not allowed
+ok   163  Compatibility of types       Circle to Base&Shape
+ok   164  Compatibility of types       Other to Base&Shape is not allowed
+ok   165  Compatibility of types       Base&Shape to Shape (one member is enough)
+ok   166  Compatibility of types       Base&Shape to Other is not allowed
+ok   167  Compatibility of types       null to (Base&Shape)|null
+ok   168  Compatibility of types       Circle to (Base&Shape)|null
+ok   169  Compatibility of types       Circle to Circle|Other
+ok   170  Compatibility of types       Circle|Other to Base is not allowed
+ok   171  Compatibility of types       not strict: string to int is possible (the value decides)
+ok   172  Compatibility of types       not strict: bool to string is possible
+ok   173  Compatibility of types       not strict: array to string is not allowed
+ok   174  Compatibility of types       not strict: a class with __toString (Stringable) to string
+ok   175  Compatibility of types       strict: the same class to string is not allowed
+ok   176  Compatibility of types       not strict: null to int is still not allowed
+ok   177  Compatibility of types       self must be resolved first
+ok   178  Compatibility of types       isSubclass: Circle is a Shape (through Base)
+ok   179  Compatibility of types       isSubclass: Shape is not a Circle
+ok   180  Compatibility of types       isSubclass: a type is its own subtype
+ok   181  Deleting                     delete A: A and the composite types ?A and A|B go, ?int stays
+ok   182  Deleting                     the ids of the other records do not change
+ok   183  Deleting                     the count after the delete is smaller by three
+ok   184  Deleting                     B is the parent of C, so it stays
+ok   185  Deleting                     after the failed delete B is still there
+ok   186  Deleting                     C first, then B: both are deleted
+ok   187  Deleting                     a built-in type cannot be deleted: int
+ok   188  Deleting                     a built-in class cannot be deleted: Exception
+ok   189  Deleting                     delete a record that does not exist
+ok   190  Deleting                     a name can be declared again after the delete; it gets a new id, not the old one
+ok   191  Deleting                     delete the scope fn#1: the local classes and ?Local1 go, the names are reported
+ok   192  Deleting                     the other scope and the global type stay
+ok   193  Deleting                     the deleted scope has no types
+ok   194  Deleting                     delete a scope that is empty
+ok   195  Deleting                     the global scope is not deleted
+ok   196  Deleting                     a type outside the scope depends on a type of the scope: nothing is deleted
+ok   197  Deleting                     after the refused delete both are still there
+ok   198  Deleting                     user types left: Global, Other, Child
+ok   199  Reorganization               300 + 41 records: the count does not change
+ok   200  Reorganization               with 7 buckets the longest chain is long
+ok   201  Reorganization               after the reorganization the number of buckets is prime and bigger
+ok   202  Reorganization               the longest chain is much shorter now
+ok   203  Reorganization               the average probes of a search became smaller
+ok   204  Reorganization               every user type has the same id and is still found
+ok   205  Reorganization               the static part is found too: int = 0
+ok   206  Reorganization               the report has the statistics before and after
+ok   207  Reorganization               another hash function and 101 buckets: the ids are the same
+ok   208  Reorganization               after a delete and a reorganization: 340 records, the deleted one is not found
+ok   209  Scanner: declarations        sample.php: no errors
+ok   210  Scanner: declarations        sample.php: the declared types in the order of the source
+ok   211  Scanner: declarations        the enum with a backing type implements BackedEnum
+ok   212  Scanner: declarations        the interface Shape extends Countable (an import)
+ok   213  Scanner: declarations        Base implements Shape and Stringable and uses the trait Loggable
+ok   214  Scanner: declarations        Circle extends Base
+ok   215  Scanner: declarations        Circle is a Shape and a Countable
+ok   216  Scanner: declarations        the modifiers: Base is abstract, Circle is final
+ok   217  Scanner: declarations        the number of properties: Base 2, Circle 2 (promoted), Loggable 1
+ok   218  Scanner: declarations        Cache is used (?Cache in the constructor of Circle) before its declaration: it was a stub, now it is defined and has a smaller id than ?Cache
+ok   219  Scanner: declarations        the anonymous class was deleted when the function probe ended
+ok   220  Scanner: declarations        the import "DateTimeInterface as Moment": ?Moment is ?DateTimeInterface
+ok   221  Scanner: declarations        no type is waiting for its declaration
+ok   222  Scanner: type expressions    ?string (a property of a trait)
+ok   223  Scanner: type expressions    int|string (a property)
+ok   224  Scanner: type expressions    (Shape&Countable)|null (DNF)
+ok   225  Scanner: type expressions    Shape&Stringable (intersection)
+ok   226  Scanner: type expressions    iterable|bool is stored as bool|iterable
+ok   227  Scanner: type expressions    int|float is stored as float|int
+ok   228  Scanner: type expressions    self|Cache|null inside Circle: self is Circle, so the union is Cache|Circle|null
+ok   229  Scanner: type expressions    constructs counted by the scanner: parameters, returns, properties, casts, instanceof, catch
+ok   230  Scanner: type expressions    settype($sum, "float") was read
+ok   231  Scanner: type expressions    the log has the namespace line first
+ok   232  Scanner: errors              an unknown type is reported at the end
+ok   233  Scanner: errors              integer is not a type: the hint about gettype()
+ok   234  Scanner: errors              double and boolean as types
+ok   235  Scanner: errors              the same class twice
+ok   236  Scanner: errors              a class with a reserved name
+ok   237  Scanner: errors              a class extends an interface
+ok   238  Scanner: errors              a class implements a class
+ok   239  Scanner: errors              ?int|string
+ok   240  Scanner: errors              A&B|C without parentheses
+ok   241  Scanner: errors              int&string
+ok   242  Scanner: errors              mixed|null
+ok   243  Scanner: errors              void in a union
+ok   244  Scanner: errors              int|int
+ok   245  Scanner: errors              bool|false
+ok   246  Scanner: errors              self outside a class
+ok   247  Scanner: errors              parent in a class without a parent
+ok   248  Scanner: errors              settype with a wrong name
+ok   249  Scanner: errors              a trait in a union
+ok   250  Scanner: errors              a cycle through a forward reference (B stays only mentioned)
+ok   251  Scanner: errors              a good fragment has no errors
+ok   252  Scanner: errors              external mode: an unknown parent is not an error
+ok   253  Scanner: constructs          the class N\C is declared
+ok   254  Scanner: constructs          the backslash name extends Exception (a built-in class)
+ok   255  Scanner: constructs          a trait that is not declared: a stub, linked to the class
+ok   256  Scanner: constructs          a typed class constant (PHP 8.3) is counted
+ok   257  Scanner: constructs          three casts are counted
+ok   258  Scanner: constructs          the undeclared types: Loggable
+ok   259  Scanner: constructs          an alias, a full name and a relative name become full names
+ok   260  Scanner: constructs          a class declared in a function is deleted at its end; the global one stays
+ok   261  Scanner: constructs          instanceof, new and catch were counted
+ok   262  Scanner: constructs          the exit of the scope is logged
+ok   263  Scanner: constructs          a pure enum implements UnitEnum, a backed one BackedEnum
+ok   264  Scanner: constructs          Foo::class is not a class declaration
+ok   265  Scanner: constructs          parameters with ... and & and a default value: the types used
+ok   266  Scanner: constructs          ...and the record ?callable exists
+ok   267  Other organizations          the structure LinearList finds the 7 keys and not q, b
+ok   268  Other organizations          the structure SortedList finds the 7 keys and not q, b
+ok   269  Other organizations          the structure OpenTable finds the 7 keys and not q, b
+ok   270  Other organizations          the structure ChainedNames finds the 7 keys and not q, b
+ok   271  Other organizations          search of the last key: 7 probes in the linear list; at most 3 in the binary search of 7 keys
+ok   272  Other organizations          the sorted list moves the tail at the adding in the middle (more moves than keys)
+ok   273  Other organizations          sum('ab') = 97 + 98
+ok   274  Other organizations          poly31('ab') = 97 * 31 + 98
+ok   275  Other organizations          pjw('ab') = (97 << 4) + 98
+ok   276  Other organizations          sum gives the same value for the anagrams abc and cba, poly31 does not
+ok   277  Other organizations          an unknown hash function
 
-Hash functions                  8 checks,  8 passed
-Chain table (the core)         12 checks, 12 passed
-Type table                     27 checks, 27 passed
-Constant table                 17 checks, 17 passed
-Operation table                30 checks, 30 passed
-Identifier table               26 checks, 26 passed
-Label table                    18 checks, 18 passed
-Procedure table                29 checks, 29 passed
-Scanner (all tables together)  25 checks, 25 passed
+Initialization                  11 checks,  11 passed
+Names and aliases               20 checks,  20 passed
+Search                          10 checks,  10 passed
+Adding                          24 checks,  24 passed
+Read and write of an attribute  10 checks,  10 passed
+Composite types                 28 checks,  28 passed
+Compatibility of types          77 checks,  77 passed
+Deleting                        18 checks,  18 passed
+Reorganization                  10 checks,  10 passed
+Scanner: declarations           13 checks,  13 passed
+Scanner: type expressions       10 checks,  10 passed
+Scanner: errors                 21 checks,  21 passed
+Scanner: constructs             14 checks,  14 passed
+Other organizations             11 checks,  11 passed
 
-Total: 192 checks, 192 passed, 0 failed
+Total: 277 checks, 277 passed, 0 failed

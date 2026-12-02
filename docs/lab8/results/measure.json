@@ -1,0 +1,166 @@
+{
+    "A: backend\/app (the code of the project)": {
+        "files": 150,
+        "types": 191,
+        "user_types": 150,
+        "uses": 1415,
+        "unique_used": 157,
+        "used_not_declared": 45,
+        "searches": 1415,
+        "linear_searches": 1415,
+        "rows": {
+            "unordered list, linear search": {
+                "searches": 1415,
+                "probes_per_search": 96.59,
+                "moves_per_add": 1,
+                "fill_ms": 0,
+                "search_ms": 5.6,
+                "size": null,
+                "found": 1095,
+                "missed": 320
+            },
+            "ordered array, binary search": {
+                "searches": 1415,
+                "probes_per_search": 6.88,
+                "moves_per_add": 35.35,
+                "fill_ms": 0.7,
+                "search_ms": 4.1,
+                "size": null,
+                "found": 1095,
+                "missed": 320
+            },
+            "open addressing (pjw), table doubles at load 0.5": {
+                "searches": 1415,
+                "probes_per_search": 1.45,
+                "moves_per_add": 2.16,
+                "fill_ms": 2.5,
+                "search_ms": 6.5,
+                "size": 521,
+                "found": 1095,
+                "missed": 320
+            },
+            "chains (pjw), 61 buckets, never reorganized": {
+                "searches": 1415,
+                "probes_per_search": 3.58,
+                "moves_per_add": 1,
+                "fill_ms": 1.2,
+                "search_ms": 7.1,
+                "size": 61,
+                "found": 1095,
+                "missed": 320
+            },
+            "chains (sum), reorganized to a prime number of buckets": {
+                "searches": 1415,
+                "probes_per_search": 1.67,
+                "moves_per_add": 1,
+                "fill_ms": 0.8,
+                "search_ms": 4.9,
+                "size": 191,
+                "found": 1095,
+                "missed": 320
+            },
+            "chains (poly31), reorganized to a prime number of buckets": {
+                "searches": 1415,
+                "probes_per_search": 1.54,
+                "moves_per_add": 1,
+                "fill_ms": 0.9,
+                "search_ms": 5.2,
+                "size": 191,
+                "found": 1095,
+                "missed": 320
+            },
+            "chains (pjw), reorganized to a prime number of buckets": {
+                "searches": 1415,
+                "probes_per_search": 1.45,
+                "moves_per_add": 1,
+                "fill_ms": 1.2,
+                "search_ms": 6.8,
+                "size": 191,
+                "found": 1095,
+                "missed": 320
+            }
+        }
+    },
+    "B: backend\/vendor (the libraries, no tests)": {
+        "files": 10676,
+        "types": 9453,
+        "user_types": 9412,
+        "uses": 132732,
+        "unique_used": 7610,
+        "used_not_declared": 691,
+        "searches": 22122,
+        "linear_searches": 1500,
+        "rows": {
+            "unordered list, linear search": {
+                "searches": 1500,
+                "probes_per_search": 884.32,
+                "moves_per_add": 1,
+                "fill_ms": 1.8,
+                "search_ms": 52.5,
+                "size": null,
+                "found": 1453,
+                "missed": 47
+            },
+            "ordered array, binary search": {
+                "searches": 22122,
+                "probes_per_search": 12.7,
+                "moves_per_add": 434.49,
+                "fill_ms": 183.8,
+                "search_ms": 117.6,
+                "size": null,
+                "found": 21079,
+                "missed": 1043
+            },
+            "open addressing (pjw), table doubles at load 0.5": {
+                "searches": 22122,
+                "probes_per_search": 1.12,
+                "moves_per_add": 2.78,
+                "fill_ms": 259,
+                "search_ms": 108.7,
+                "size": 33703,
+                "found": 21079,
+                "missed": 1043
+            },
+            "chains (pjw), 61 buckets, never reorganized": {
+                "searches": 22122,
+                "probes_per_search": 121.86,
+                "moves_per_add": 1,
+                "fill_ms": 93.1,
+                "search_ms": 352.5,
+                "size": 61,
+                "found": 21079,
+                "missed": 1043
+            },
+            "chains (sum), reorganized to a prime number of buckets": {
+                "searches": 22122,
+                "probes_per_search": 1.33,
+                "moves_per_add": 1,
+                "fill_ms": 62.7,
+                "search_ms": 86.8,
+                "size": 9461,
+                "found": 21079,
+                "missed": 1043
+            },
+            "chains (poly31), reorganized to a prime number of buckets": {
+                "searches": 22122,
+                "probes_per_search": 1.79,
+                "moves_per_add": 1,
+                "fill_ms": 69.5,
+                "search_ms": 90.7,
+                "size": 9461,
+                "found": 21079,
+                "missed": 1043
+            },
+            "chains (pjw), reorganized to a prime number of buckets": {
+                "searches": 22122,
+                "probes_per_search": 1.45,
+                "moves_per_add": 1,
+                "fill_ms": 93.4,
+                "search_ms": 114.7,
+                "size": 9461,
+                "found": 21079,
+                "missed": 1043
+            }
+        }
+    }
+}

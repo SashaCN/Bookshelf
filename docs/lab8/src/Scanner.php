@@ -5,466 +5,501 @@ declare(strict_types=1);
 namespace Lab8;
 
 /**
- * A small front end: reads a PHP fragment with token_get_all() and fills the tables from its declarations.
- * It is not a full parser. It understands: namespace, const, class/interface/trait/enum, properties, functions,
- * methods and closures (parameters, types, `use`), variables, `global`, `static`, labels and `goto`.
+ * A small front end: reads a PHP fragment with token_get_all() and fills the type table from it.
+ * It is not a full parser. It understands: namespace, use (imports), class / interface / trait / enum (also anonymous
+ * classes), extends and implements, properties, class constants, functions, methods, closures and arrow functions
+ * (parameter and return types), instanceof, new, catch, casts and settype(). The types ?T, A|B, A&B and (A&B)|null
+ * are parsed and written to the table.
  */
 final class Scanner
 {
     private const SKIP = [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT, T_OPEN_TAG, T_CLOSE_TAG];
     private const MODIFIERS = [T_PUBLIC, T_PRIVATE, T_PROTECTED, T_STATIC, T_READONLY, T_VAR, T_ABSTRACT, T_FINAL];
-    private const TYPE_TOKENS = [T_STRING, T_ARRAY, T_CALLABLE, T_STATIC, T_NAME_QUALIFIED];
-    private const ASSIGN = ['=', '+=', '-=', '*=', '/=', '.=', '%=', '**=', '??=', '&=', '|=', '^=', '<<=', '>>='];
+    private const NAMES = [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED, T_STATIC, T_ARRAY, T_CALLABLE];
+    private const CASTS = [T_INT_CAST, T_DOUBLE_CAST, T_STRING_CAST, T_BOOL_CAST, T_ARRAY_CAST, T_OBJECT_CAST];
 
     /** @var array[] tokens as [id, text, line] without spaces and comments */
     private array $t = [];
     private int $i = 0;
-    private int $depth = 0;
-    private int $pc = 0;
-    private int $closures = 0;
     private string $namespace = '';
-    /** @var array[] open scopes: depth of the closing brace, kind, name, procedure id */
-    private array $open = [];
+    /** @var array<string,string> imports: lower-case alias => full name */
+    private array $imports = [];
+    /** @var array[] open braces: kind (class, function, block), class id, scope label */
+    private array $frames = [];
+    private ?array $pending = null;
+    private int $functions = 0;
+    private int $anonymous = 0;
 
-    /** @var string[] messages of the translator: declarations, fix-ups and scope exits */
+    /** @var string[] what the translator did: declarations and scope exits */
     public array $log = [];
-    /** @var string[] semantic errors found */
+    /** @var string[] semantic errors */
     public array $errors = [];
-    /** @var array<int,array> the jump instructions that were generated: pc => [op, label, target] */
-    public array $code = [];
-    /** @var array<string,int> how many times each operator was met */
-    public array $operators = [];
-    /** @var array<string,int> how many times each named constant was met */
-    public array $constantUses = [];
-    /** @var array[] what was deleted at the exit of each scope: ['scope' => ..., 'removed' => [...]] */
+    /** @var string[] keys of the types that were used, in the order of use (for the measurement) */
+    public array $uses = [];
+    /** @var string[] full names of the declared user types, in the order of declaration */
+    public array $declared = [];
+    /** @var array<string,int> how many times a type is written in each kind of construct */
+    public array $constructs = [];
+    /** @var array[] what was deleted when a block ended: scope and names */
     public array $exits = [];
 
-    public function __construct(private Tables $tb)
+    /** With $external = true a type that is never declared is not an error (a real file uses classes of other files). */
+    public function __construct(private TypeTable $types, private bool $external = false)
     {
     }
 
     public function scan(string $source): void
     {
+        $line = 1;
         foreach (token_get_all($source) as $token) {
-            $token = is_array($token) ? $token : [-1, $token, $this->t[array_key_last($this->t)][2] ?? 1];
+            $token = is_array($token) ? $token : [-1, $token, $line];
+            $line = $token[2] + substr_count($token[1], "\n");
             in_array($token[0], self::SKIP, true) || $this->t[] = $token;
         }
-        $count = count($this->t);
-        for ($this->i = 0; $this->i < $count; $this->i++) {
+        for ($this->i = 0, $n = count($this->t); $this->i < $n; $this->i++) {
             $this->step();
         }
-        $undefined = $this->tb->labels->closeFunction();
-        foreach ($undefined as $name) {
-            $this->errors[] = "label $name is used but never defined";
+        foreach ($this->external ? [] : $this->types->undefined() as $id) {
+            $name = $this->types->read($id, 'name');
+            $hint = $this->types->alias(substr(strrchr('\\' . $name, '\\'), 1), 'gettype') !== null
+                ? ' (this is a name that gettype() returns, not a type of a declaration)' : '';
+            $this->errors[] = "type $name is used but never declared$hint";
         }
     }
 
-    // ---- one token ----------------------------------------------------------------------------------------
+    // ---- one token ---------------------------------------------------------------------------------------------
 
     private function step(): void
     {
         [$id, $text, $line] = $this->t[$this->i];
-        $kind = $this->tb->identifiers->scopeKind();
+        $top = end($this->frames) ?: ['kind' => 'top', 'class' => null, 'scope' => ''];
         switch (true) {
-            case $id === T_NAMESPACE:
-                $this->namespace = $this->t[++$this->i][1];
-                $this->declare($this->namespace, 'namespace', [], [], null, true, true);
+            case $id === T_NAMESPACE && !$this->is(1, T_NS_SEPARATOR):
+                $this->namespace = $this->isName(1) ? ltrim($this->t[++$this->i][1], '\\') : '';
+                $this->imports = [];
+                $this->log[] = "line $line: namespace " . ($this->namespace ?: '(global)');
                 break;
-            case $id === T_CONST:
-                $this->constant($kind);
+            case $id === T_USE && $top['kind'] === 'class':
+                $this->useTraits();
                 break;
-            case in_array($id, [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], true) && $this->tokenIs(1, T_STRING)
-                && !$this->prevIs(T_NEW, T_DOUBLE_COLON):
-                $this->classHeader($id);
+            case $id === T_USE && $top['kind'] !== 'function':
+                $this->import();
                 break;
-            case $id === T_FUNCTION:
-                $this->functionHeader($kind);
+            case in_array($id, [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], true) && !$this->prevIs(T_DOUBLE_COLON):
+                $this->declaration($top);
                 break;
-            case $id === T_GLOBAL:
-                $this->globalStatement();
+            case $id === T_FUNCTION || $id === T_FN:
+                $this->function($top);
                 break;
-            case $id === T_STATIC && $this->tokenIs(1, T_VARIABLE) && in_array($kind, ['function', 'closure'], true):
-                $this->i++;
-                $this->declareVariable($this->t[$this->i][1], ['static'], true);
+            case in_array($id, self::MODIFIERS, true) && $top['kind'] === 'class':
+                $this->member($top);
                 break;
-            case $id === T_GOTO:
-                $name = $this->t[++$this->i][1];
-                $this->code[$this->pc] = ['op' => 'goto', 'label' => $name, 'target' => $this->tb->labels->reference($name, $this->pc)];
+            case $id === T_CONST && $top['kind'] === 'class':
+                $this->classConstant($top);
                 break;
-            case $id === T_STRING && $this->tokenIs(1, ':') && $this->prevIs(';', '{', '}', null) && $kind !== 'class':
-                $this->label($text, $line);
+            case $id === T_INSTANCEOF && $this->isName(1):
+                $this->nameUse($this->t[++$this->i], 'instanceof', $top);
                 break;
-            case $id === T_VARIABLE:
-                $this->variable($text, $kind);
+            case $id === T_NEW && $this->isName(1):
+                $this->nameUse($this->t[++$this->i], 'new', $top);
                 break;
-            case $id === T_LNUMBER || $id === T_DNUMBER || $id === T_CONSTANT_ENCAPSED_STRING:
-                $this->tb->constants->addLiteral($this->literal($this->t[$this->i]));
+            case $id === T_CATCH:
+                $this->catchClause($top);
                 break;
-            case $id === T_STRING:
-                $this->name($text);
+            case in_array($id, self::CASTS, true):
+                $this->cast($text);
+                break;
+            case $id === T_STRING && strtolower($text) === 'settype' && $this->is(1, -1, '('):
+                $this->settype($line);
                 break;
             case $text === '{' || $id === T_CURLY_OPEN || $id === T_DOLLAR_OPEN_CURLY_BRACES:
-                $this->depth++;
+                $this->frames[] = $this->pending ?? ['kind' => 'block', 'class' => $top['class'], 'scope' => $top['scope']];
+                $this->pending = null;
                 break;
             case $text === '}':
-                $this->closeBrace();
+                $this->close();
                 break;
-            case $text === ';':
-                $this->pc++;
-                break;
-            default:
-                $this->operator();
         }
     }
 
-    // ---- declarations -------------------------------------------------------------------------------------
-
-    private function constant(string $kind): void
+    /** A block ends: the types that were declared inside a function are deleted. */
+    private function close(): void
     {
-        $name = $this->t[++$this->i][1];
-        $value = $this->tokenIs(1, '=') ? $this->literal($this->t[$this->i + 2]) : null;
-        $full = $kind === 'class' ? end($this->open)['name'] . "::$name" : $name;
-        try {
-            $ref = $this->tb->constants->addUser($full, $value);
-        } catch (\LogicException $e) {
-            $this->errors[] = $e->getMessage() . " (line {$this->t[$this->i][2]})";
-            return;
+        $frame = array_pop($this->frames);
+        if (($frame['kind'] ?? '') === 'function') {
+            try {
+                $removed = $this->types->deleteScope($frame['scope']);
+            } catch (\LogicException $e) {
+                $this->errors[] = $e->getMessage();
+                return;
+            }
+            $removed && $this->exits[] = ['scope' => $frame['scope'], 'removed' => $removed];
         }
-        $this->declare($name, $kind === 'class' ? 'class_constant' : 'constant', [], [], $ref, true, $kind !== 'class');
     }
 
-    private function classHeader(int $token): void
+    // ---- declarations ------------------------------------------------------------------------------------------
+
+    private function declaration(array $top): void
     {
-        $name = $this->t[++$this->i][1];
+        $line = $this->t[$this->i][2];
+        $kind = strtolower($this->t[$this->i][1]);
+        $modifiers = [];
+        for ($j = $this->i - 1; $j >= 0 && in_array($this->t[$j][0], [T_ABSTRACT, T_FINAL, T_READONLY], true); $j--) {
+            $modifiers[] = strtolower($this->t[$j][1]);
+        }
+        if ($this->prevIs(T_NEW)) {
+            $name = 'class@anonymous#' . ++$this->anonymous;
+            if ($this->is(1, -1, '(')) {
+                $this->i = $this->closing($this->i + 1);
+            }
+        } else {
+            if (!$this->is(1, T_STRING)) {
+                return;
+            }
+            $name = ($this->namespace === '' ? '' : $this->namespace . '\\') . $this->t[++$this->i][1];
+        }
+        $backing = null;
+        if ($kind === 'enum' && $this->is(1, -1, ':')) {
+            $this->i += 2;
+            $backing = $this->t[$this->i][1];
+        }
+        $extends = $implements = [];
+        $list = null;
+        while ($this->i + 1 < count($this->t) && $this->t[$this->i + 1][1] !== '{') {
+            $token = $this->t[++$this->i];
+            if ($token[0] === T_EXTENDS) {
+                $list = 'extends';
+            } elseif ($token[0] === T_IMPLEMENTS) {
+                $list = 'implements';
+            } elseif (in_array($token[0], self::NAMES, true)) {
+                $list === 'extends' ? $extends[] = $token : $implements[] = $token;
+            }
+        }
         $parent = null;
-        $flags = [token_name($token) === 'T_CLASS' ? 'class' : strtolower(substr(token_name($token), 2))];
-        for ($k = $this->i - 2; $k >= 0 && in_array($this->t[$k][0], [T_ABSTRACT, T_FINAL, T_READONLY], true); $k--) {
-            $flags[] = strtolower($this->t[$k][1]);
+        $interfaces = [];
+        foreach ($extends as $token) {
+            $ref = $this->classRef($token, 'extends');
+            $kind === 'interface' ? $interfaces[] = $ref : $parent = $ref;
         }
-        while (++$this->i < count($this->t) && $this->t[$this->i][1] !== '{') {
-            if ($this->t[$this->i][0] === T_EXTENDS && $parent === null) {
-                $parent = $this->typeId($this->t[$this->i + 1][1]);
-            }
+        foreach ($implements as $token) {
+            $interfaces[] = $this->classRef($token, 'implements');
+        }
+        if ($kind === 'enum') {
+            $interfaces[] = $this->types->find($backing === null ? 'UnitEnum' : 'BackedEnum');
         }
         try {
-            $typeId = $this->tb->types->addClass($name, $parent);
+            $new = $this->types->add($name, $kind, $parent, $interfaces, $top['scope'], $modifiers, $line);
+            $this->declared[] = $name;
+            $this->constructs['declaration'] = ($this->constructs['declaration'] ?? 0) + 1;
+            $this->log[] = "line $line: $kind $name" . ($parent === null ? '' : ' extends ' . $this->types->read($parent, 'name'))
+                . ($top['scope'] === '' ? '' : " (local to {$top['scope']})");
         } catch (\LogicException $e) {
-            $this->errors[] = $e->getMessage() . " (line {$this->t[$this->i][2]})";
-            $typeId = $this->tb->types->find($name);
+            $this->errors[] = "line $line: " . $e->getMessage();
+            $new = null;
         }
-        $this->declare($name, 'class', [$typeId], $flags, $typeId, true, true);
-        $this->log[] = "class $name" . ($parent === null ? '' : ' extends ' . $this->tb->types->read($parent, 'name')) . ' -> type #' . $typeId;
-        $this->tb->identifiers->enterScope('class');
-        $this->open[] = ['depth' => ++$this->depth, 'kind' => 'class', 'name' => $name, 'proc' => null, 'type' => $typeId];
+        $this->pending = ['kind' => 'class', 'class' => $new, 'scope' => $top['scope']];
     }
 
-    private function functionHeader(string $outer): void
+    /** The id of a class or an interface named in extends / implements; an unknown one is a stub that is completed later. */
+    private function classRef(array $token, string $context): int
     {
-        $start = $this->i;
-        $k = $start + 1;
-        $k += $this->t[$k][1] === '&' ? 1 : 0;
-        $name = $this->t[$k][0] === T_STRING ? $this->t[$k++][1] : null;
-        $closure = $name === null;
-        $params = $this->parameters($k);                      // moves $k after ')'
-        $captured = [];
-        if ($closure && $this->t[$k][0] === T_USE) {
-            for ($k += 2; $this->t[$k][1] !== ')'; $k++) {
-                $this->t[$k][0] === T_VARIABLE && $captured[] = $this->t[$k][1];
-            }
-            $k++;
-        }
-        $returns = [];
-        if ($this->t[$k][1] === ':') {
-            for ($k++; !in_array($this->t[$k][1], ['{', ';'], true); $k++) {
-                $returns = array_merge($returns, $this->typeList([$this->t[$k]]));
-            }
-        }
-        $returns = $returns ?: [$this->tb->types->find('mixed')];
-        $method = $outer === 'class';
-        $owner = $method ? end($this->open)['name'] : null;
-        $display = $closure ? '{closure}#' . ++$this->closures : ($method ? "$owner::$name" : $name);
-        $hasBody = $this->t[$k][1] === '{';
-        try {
-            $proc = $this->tb->procedures->addUser($display, $params, $returns, $hasBody ? $this->pc : null);
-        } catch (\LogicException $e) {
-            $this->errors[] = $e->getMessage() . " (line {$this->t[$start][2]})";
-            $proc = $this->tb->procedures->find($display);
-        }
-        if (!$closure) {
-            $ident = $this->declare($name, $method ? 'method' : 'function', $returns, $this->modifiersBefore($start), $proc, true, !$method);
-            $this->tb->procedures->write($proc, 'ident', $ident);
-        }
-        $this->log[] = ($closure ? 'closure' : ($method ? 'method' : 'function')) . " $display(" . count($params) . ' params) -> proc #' . $proc;
-        $this->i = $k - 1;                                    // the main loop moves to the '{' or ';'
-        if (!$hasBody) {
-            return;
-        }
-        $this->i++;
-        $this->tb->identifiers->enterScope($closure ? 'closure' : 'function');
-        $this->tb->labels->openFunction();
-        $this->open[] = ['depth' => ++$this->depth, 'kind' => $closure ? 'closure' : 'function', 'name' => $display,
-            'proc' => $closure ? $proc : null];
-        foreach ($params as $p) {
-            $this->declare('$' . $p['name'], 'parameter', $p['type'], $p['variadic'] ? ['variadic'] : [], null, true);
-        }
-        foreach ($captured as $variable) {
-            $this->declare($variable, 'variable', [], ['captured'], null, true);
-        }
+        $this->constructs[$context] = ($this->constructs[$context] ?? 0) + 1;
+        $name = $this->fullName($token[1]);
+        $this->uses[] = strtolower($name);
+        return $this->types->find($name) ?? $this->types->reference($name);
     }
 
-    /** Reads `( type $name = default, ... )` from the token $k; leaves $k after the closing bracket. */
-    private function parameters(int &$k): array
+    private function useTraits(): void
     {
-        $params = [];
-        $level = 0;
-        $cur = null;
-        for (; ; $k++) {
-            [$id, $text] = $this->t[$k];
-            if ($text === '(' && $level++ === 0) {
-                $cur = ['type' => [], 'optional' => false, 'variadic' => false, 'byRef' => false, 'name' => ''];
-                continue;
-            }
-            if ($text === ')' && --$level === 0 || $text === ',' && $level === 1) {
-                $cur['name'] === '' || $params[] = $cur;
-                $cur = ['type' => [], 'optional' => false, 'variadic' => false, 'byRef' => false, 'name' => ''];
-                if ($text === ')') {
-                    $k++;
-                    return $params;
-                }
-                continue;
-            }
-            match (true) {
-                $id === T_VARIABLE => $cur['name'] = ltrim($text, '$'),
-                $text === '=' => $cur['optional'] = true,
-                $text === '...' => $cur['variadic'] = true,
-                $text === '&' => $cur['byRef'] = true,
-                $cur['optional'] && $id === T_STRING => $this->name($text),
-                !$cur['optional'] && (in_array($id, self::TYPE_TOKENS, true) || $text === '?') => $cur['type'] = array_merge($cur['type'], $this->typeList([$this->t[$k]])),
-                default => null,
-            };
-        }
-    }
-
-    private function globalStatement(): void
-    {
-        while ($this->t[++$this->i][1] !== ';') {
-            if ($this->t[$this->i][0] !== T_VARIABLE) {
-                continue;
-            }
-            $name = $this->t[$this->i][1];
-            $ids = $this->tb->identifiers;
-            $global = $ids->findGlobalVariable($name) ?? $ids->add($name, 'variable', [], [], null, false, true);
-            $this->declare($name, 'variable', [], ['global'], $global, true);
-            $this->log[] = "global $name -> identifier #$global";
-        }
-        $this->pc++;
-    }
-
-    private function label(string $name, int $line): void
-    {
-        $fixups = $this->tb->labels->define($name, $this->pc, $line);
-        LabelTable::patch($this->code, $fixups, $this->pc);
-        $this->log[] = "label $name defined at address {$this->pc}" . ($fixups ? ', fix-up of goto at ' . implode(', ', $fixups) : '');
-        $this->i++;                                           // the ':'
-    }
-
-    private function variable(string $name, string $kind): void
-    {
-        if ($name === '$this') {
-            return;
-        }
-        if ($kind === 'class') {
-            $flags = $this->modifiersBefore($this->i);
-            $types = $this->typeBefore($this->i);
-            $this->declare($name, 'property', $types, $flags, null, $this->tokenIs(1, '='));
-            return;
-        }
-        $ids = $this->tb->identifiers;
-        $id = $ids->find($name);
-        $assigned = in_array($this->t[$this->i + 1][1] ?? '', self::ASSIGN, true) && !$this->prevIs(T_OBJECT_OPERATOR);
-        if ($id === null) {
-            $given = $assigned || $this->prevIs(T_AS, T_DOUBLE_ARROW);
-            $this->declareVariable($name, [], $given);
-            $given || $this->errors[] = "variable $name is used before it gets a value (line {$this->t[$this->i][2]})";
-        } elseif ($assigned) {
-            $ids->write($id, 'initialized', true);
-        }
-    }
-
-    private function name(string $text): void
-    {
-        $prev = $this->t[$this->i - 1][0] ?? 0;
-        if (in_array($prev, [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_NEW, T_DOUBLE_COLON, T_CLASS, T_FUNCTION], true)) {
-            return;
-        }
-        if ($this->tokenIs(1, '(')) {
-            $this->call($text);
-        } elseif (!$this->tokenIs(1, T_DOUBLE_COLON) && $this->tb->constants->find($text) !== null) {
-            $this->constantUses[$text] = ($this->constantUses[$text] ?? 0) + 1;
-        }
-    }
-
-    /** A call: the procedure table is searched and the arguments are checked. */
-    private function call(string $name): void
-    {
-        $proc = $this->tb->procedures->find($name);
-        if ($proc === null) {
-            $this->log[] = "call of $name(): not in the procedure table (declared later or in another file)";
-            return;
-        }
-        $args = [];
-        $level = 0;
-        $cur = [];
-        for ($k = $this->i + 1; ; $k++) {
-            $text = $this->t[$k][1];
-            $level += in_array($text, ['(', '['], true) ? 1 : (in_array($text, [')', ']'], true) ? -1 : 0);
-            if ($level === 0 || ($level === 1 && $text === ',')) {
-                $cur === [] || $args[] = count($cur) === 1 ? $this->argType($cur[0]) : $this->tb->types->find('mixed');
-                $cur = [];
-                if ($level === 0) {
-                    break;
-                }
-            } elseif ($k > $this->i + 1) {
-                $cur[] = $this->t[$k];
-            }
-        }
-        $errors = $this->tb->procedures->checkCall($proc, $args);
-        foreach ($errors as $error) {
-            $this->errors[] = $error . " (line {$this->t[$this->i][2]})";
-        }
-        $this->log[] = "call of $name() with " . count($args) . ' arguments: ' . ($errors ? 'ERROR' : 'ok');
-    }
-
-    // ---- helpers ------------------------------------------------------------------------------------------
-
-    private function closeBrace(): void
-    {
-        $top = end($this->open);
-        if ($top !== false && $top['depth'] === $this->depth) {
-            array_pop($this->open);
-            $removed = $this->tb->identifiers->exitScope();
-            $top['kind'] === 'class' && $this->tb->types->write($top['type'], 'members', count($removed));
-            $this->exits[] = ['scope' => $top['kind'] . ' ' . $top['name'], 'removed' => $removed];
-            if ($top['kind'] !== 'class') {
-                foreach ($this->tb->labels->closeFunction() as $name) {
-                    $this->errors[] = "label $name is used but never defined (in {$top['name']})";
-                }
-            }
-            if ($top['proc'] !== null) {
-                $this->tb->procedures->delete($top['proc']);
-            }
-        }
-        $this->depth--;
-    }
-
-    private function operator(): void
-    {
-        [$id, $text] = $this->t[$this->i];
-        $text = in_array($id, [T_INT_CAST, T_DOUBLE_CAST, T_STRING_CAST, T_BOOL_CAST, T_ARRAY_CAST, T_OBJECT_CAST], true)
-            ? str_replace(' ', '', $text) : $text;
-        $text = ctype_alpha($text[0]) ? strtolower($text) : $text;
-        $afterOperand = in_array($this->t[$this->i - 1][0] ?? 0, [T_VARIABLE, T_LNUMBER, T_DNUMBER, T_CONSTANT_ENCAPSED_STRING, T_STRING], true)
-            || in_array($this->t[$this->i - 1][1] ?? '', [')', ']'], true);
-        $fix = in_array($text, ['++', '--'], true) ? ($afterOperand ? 'postfix' : 'prefix')
-            : ($afterOperand ? 'infix' : 'prefix');
-        $ops = $this->tb->operations;
-        if ($ops->find($text, $fix) !== null) {
-            $this->operators["$text ($fix)"] = ($this->operators["$text ($fix)"] ?? 0) + 1;
-        }
-    }
-
-    private function declare(string $name, string $kind, array $type, array $flags, mixed $ref, bool $init, bool $global = false): int
-    {
-        try {
-            return $this->tb->identifiers->add($name, $kind, $type, $flags, $ref, $init, $global);
-        } catch (\LogicException $e) {
-            $this->errors[] = $e->getMessage() . " (line {$this->t[$this->i][2]})";
-            return $this->tb->identifiers->find($name) ?? -1;
-        }
-    }
-
-    private function declareVariable(string $name, array $flags, bool $init): void
-    {
-        $this->declare($name, 'variable', [], $flags, null, $init);
-    }
-
-    private function typeId(string $name): ?int
-    {
-        $id = $this->tb->types->find($name);
-        $id !== null || $this->errors[] = "unknown type $name (line {$this->t[$this->i][2]})";
-        return $id;
-    }
-
-    /** Type ids of the tokens: a name gives one id, `?` gives null. */
-    private function typeList(array $tokens): array
-    {
+        $class = end($this->frames)['class'];
         $ids = [];
-        foreach ($tokens as [$id, $text]) {
-            if ($text === '?') {
-                $ids[] = $this->tb->types->find('null');
-            } elseif (in_array($id, self::TYPE_TOKENS, true)) {
-                ($found = $this->typeId($text)) === null || $ids[] = $found;
-            }
+        while ($this->i + 1 < count($this->t) && !in_array($this->t[$this->i + 1][1], [';', '{'], true)) {
+            $token = $this->t[++$this->i];
+            in_array($token[0], self::NAMES, true) && $ids[] = $this->classRef($token, 'use trait');
         }
-        return $ids;
+        $class !== null && $this->types->write($class, 'traits', $ids);
+        if ($this->is(1, -1, '{')) {
+            $this->i = $this->closing($this->i + 1, '{', '}');
+        }
     }
 
-    /** The type written before a property name, for example `private readonly float $r`. */
-    private function typeBefore(int $at): array
+    /** `use A\B;`, `use A\B as C;`, `use A\B, C\D;` (group use and use function / const are not read). */
+    private function import(): void
     {
         $tokens = [];
-        for ($k = $at - 1; $k >= 0 && !in_array($this->t[$k][1], [';', '{', '}'], true); $k--) {
-            if (!in_array($this->t[$k][0], self::MODIFIERS, true)) {
-                array_unshift($tokens, $this->t[$k]);
+        for ($this->i++; $this->i < count($this->t) && $this->t[$this->i][1] !== ';'; $this->i++) {
+            $tokens[] = $this->t[$this->i];
+        }
+        if (!$tokens || in_array($tokens[0][0], [T_FUNCTION, T_CONST], true)) {
+            return;
+        }
+        $clause = [];
+        foreach ([...$tokens, [-1, ',', 0]] as $token) {
+            if ($token[1] !== ',') {
+                $clause[] = $token;
+                continue;
+            }
+            $name = ltrim($clause[0][1] ?? '', '\\');
+            $alias = ($clause[1][0] ?? 0) === T_AS ? $clause[2][1] : substr(strrchr('\\' . $name, '\\'), 1);
+            $name !== '' && !str_ends_with($name, '\\') && ($this->imports[strtolower($alias)] = $name);
+            $clause = [];
+        }
+    }
+
+    // ---- functions, members ------------------------------------------------------------------------------------
+
+    private function function(array $top): void
+    {
+        $j = $this->i + 1;
+        $this->amp($this->t[$j]) && $j++;
+        $name = $this->t[$j][1] === '(' ? '' : $this->t[$j++][1];
+        if (($this->t[$j][1] ?? '') !== '(') {
+            return;
+        }
+        $end = $this->closing($j);
+        foreach ($this->split($j + 1, $end) as $param) {
+            $this->parameter($param, $top);
+        }
+        $this->i = $end;
+        if ($this->is(1, T_USE)) {
+            $this->i = $this->closing($this->i + 2);
+        }
+        if ($this->is(1, -1, ':')) {
+            $slice = [];
+            for ($this->i += 2; !in_array($this->t[$this->i][1], ['{', ';'], true) && $this->t[$this->i][0] !== T_DOUBLE_ARROW; $this->i++) {
+                $slice[] = $this->t[$this->i];
+            }
+            $this->i--;
+            $this->typeOf($slice, 'return', $top);
+        }
+        if ($this->is(1, -1, '{')) {
+            $this->pending = ['kind' => 'function', 'class' => $top['class'],
+                'scope' => 'fn#' . ++$this->functions . ($name === '' ? ' closure' : ' ' . $name)];
+        }
+    }
+
+    /** One parameter: modifiers of a promoted property, then the type, then the variable. */
+    private function parameter(array $tokens, array $top): void
+    {
+        $promoted = false;
+        $type = [];
+        $depth = 0;
+        for ($k = 0, $n = count($tokens); $k < $n; $k++) {
+            [$id, $text] = $tokens[$k];
+            if ($id === T_ATTRIBUTE) {
+                for ($level = 0; $k < $n; $k++) {
+                    $level += $tokens[$k][1] === '[' || $tokens[$k][0] === T_ATTRIBUTE ? 1 : ($tokens[$k][1] === ']' ? -1 : 0);
+                    if ($level === 0) {
+                        break;
+                    }
+                }
+            } elseif (in_array($id, self::MODIFIERS, true) && $depth === 0) {
+                $promoted = true;
+            } elseif ($depth === 0 && in_array($id, [T_VARIABLE, T_ELLIPSIS, T_AMPERSAND_FOLLOWED_BY_VAR_OR_VARARG], true)) {
+                break;
+            } else {
+                $depth += $text === '(' ? 1 : ($text === ')' ? -1 : 0);
+                $type[] = $tokens[$k];
             }
         }
-        return $this->typeList($tokens) ?: [$this->tb->types->find('mixed')];
+        $this->typeOf($type, $promoted ? 'property' : 'parameter', $top);
+        $promoted && $this->addProperty($top);
     }
 
-    private function modifiersBefore(int $at): array
+    /** A property: modifiers, an optional type, then the variable. A method and a constant are left to the main loop. */
+    private function member(array $top): void
     {
-        $flags = [];
-        for ($k = $at - 1; $k >= 0 && in_array($this->t[$k][0], self::MODIFIERS, true); $k--) {
-            array_unshift($flags, strtolower($this->t[$k][1]));
+        $j = $this->i;
+        while (in_array($this->t[$j][0], self::MODIFIERS, true)) {
+            $j++;
         }
-        return $flags;
+        if (in_array($this->t[$j][0], [T_FUNCTION, T_CONST, T_FN], true)) {
+            $this->i = $j - 1;
+            return;
+        }
+        $slice = [];
+        for (; $this->t[$j][0] !== T_VARIABLE && !in_array($this->t[$j][1], [';', '{', '}'], true); $j++) {
+            $slice[] = $this->t[$j];
+        }
+        $this->typeOf($slice, 'property', $top);
+        $this->t[$j][0] === T_VARIABLE && $this->addProperty($top);
+        $this->i = $j;
     }
 
-    private function argType(array $token): int
+    private function addProperty(array $top): void
     {
-        $types = $this->tb->types;
-        return match ($token[0]) {
-            T_LNUMBER => $types->find('int'),
-            T_DNUMBER => $types->find('float'),
-            T_CONSTANT_ENCAPSED_STRING => $types->find('string'),
-            default => $types->find('mixed'),
-        };
+        $top['class'] !== null && $this->types->write($top['class'], 'props', $this->types->read($top['class'], 'props') + 1);
     }
 
-    private function literal(array $token): mixed
+    /** `const NAME = ...` or, since PHP 8.3, `const TYPE NAME = ...` */
+    private function classConstant(array $top): void
     {
-        return match ($token[0]) {
-            T_LNUMBER => intval(str_replace('_', '', $token[1]), 0),
-            T_DNUMBER => (float) str_replace('_', '', $token[1]),
-            T_CONSTANT_ENCAPSED_STRING => substr($token[1], 1, -1),
-            default => null,
-        };
+        $slice = [];
+        for ($j = $this->i + 1; $this->t[$j][1] !== '=' && $this->t[$j][1] !== ';'; $j++) {
+            $slice[] = $this->t[$j];
+        }
+        array_pop($slice);
+        $this->typeOf($slice, 'class constant', $top);
+        $this->i = $j - 1;
     }
 
-    private function tokenIs(int $offset, int|string $what): bool
+    /** catch (A | B $e): every name is the type of a class. */
+    private function catchClause(array $top): void
+    {
+        for ($j = $this->i + 2; $this->t[$j][0] !== T_VARIABLE && $this->t[$j][1] !== ')'; $j++) {
+            in_array($this->t[$j][0], self::NAMES, true) && $this->nameUse($this->t[$j], 'catch', $top);
+        }
+        $this->i = $j - 1;
+    }
+
+    private function cast(string $text): void
+    {
+        $id = $this->types->alias(trim($text, '() '), 'cast');
+        $this->constructs['cast'] = ($this->constructs['cast'] ?? 0) + 1;
+        $this->uses[] = $this->types->read($id, 'key');
+    }
+
+    /** settype($v, 'int'): the second argument is a string with the name of a type. */
+    private function settype(int $line): void
+    {
+        $end = $this->closing($this->i + 1);
+        $literal = $this->t[$end - 1];
+        if ($literal[0] === T_CONSTANT_ENCAPSED_STRING) {
+            $name = trim($literal[1], '\'"');
+            $id = $this->types->alias($name, 'settype');
+            $this->constructs['settype'] = ($this->constructs['settype'] ?? 0) + 1;
+            $id === null ? $this->errors[] = "line $line: settype() does not know the type '$name'" : $this->uses[] = $this->types->read($id, 'key');
+        }
+        $this->i = $end - 1;
+    }
+
+    // ---- type expressions --------------------------------------------------------------------------------------
+
+    /** Parses a list of tokens that is a type (?T, A|B, A&B, (A&B)|null ...) and returns its id; errors go to the list. */
+    private function typeOf(array $tk, string $context, array $top): ?int
+    {
+        if (!$tk) {
+            return null;
+        }
+        $line = $tk[0][2];
+        try {
+            $p = 0;
+            $nullable = $tk[0][1] === '?';
+            $nullable && $p++;
+            $members = [];
+            $bare = false;
+            do {
+                $ids = [];
+                $grouped = ($tk[$p][1] ?? '') === '(';
+                $grouped && $p++;
+                do {
+                    isset($tk[$p]) && in_array($tk[$p][0], self::NAMES, true) || throw new \LogicException('a type name is expected');
+                    $ids[] = $this->nameUse($tk[$p++], $context, $top);
+                } while ($this->amp($tk[$p] ?? null) && ++$p);
+                if ($grouped) {
+                    ($tk[$p][1] ?? '') === ')' || throw new \LogicException('a closing parenthesis is expected');
+                    $p++;
+                }
+                $members[] = count($ids) > 1 ? $this->types->intersection($ids) : $ids[0];
+                $bare = $bare || (count($ids) > 1 && !$grouped);
+            } while (($tk[$p][1] ?? '') === '|' && ++$p);
+            isset($tk[$p]) && throw new \LogicException("unexpected {$tk[$p][1]} in a type");
+            $bare && count($members) > 1 && throw new \LogicException('an intersection inside a union needs parentheses');
+            if ($nullable) {
+                count($members) === 1 || throw new \LogicException('?A|B is not allowed, write A|B|null');
+                return $this->types->nullable($members[0]);
+            }
+            return count($members) === 1 ? $members[0] : $this->types->union($members);
+        } catch (\LogicException $e) {
+            $this->errors[] = "line $line: " . $e->getMessage();
+            return null;
+        }
+    }
+
+    /** One name of a type: the full name is found in the table (or a stub is made) and the use is counted. */
+    private function nameUse(array $token, string $context, array $top): int
+    {
+        $this->constructs[$context] = ($this->constructs[$context] ?? 0) + 1;
+        $lower = strtolower($token[1]);
+        if (in_array($lower, ['self', 'static', 'parent'], true)) {
+            $class = $top['class'];
+            $lower === 'parent' && $class !== null && $class = $this->types->read($class, 'parent');
+            if ($class === null) {
+                $this->errors[] = "line {$token[2]}: $lower is used outside a class or in a class without a parent";
+                return $this->types->find($lower);
+            }
+            $this->uses[] = $this->types->read($class, 'key');
+            return $class;
+        }
+        $builtin = $this->types->find($token[1]);
+        if ($builtin !== null && !str_contains($token[1], '\\') && in_array($this->types->read($builtin, 'kind'), ['scalar', 'compound', 'special', 'runtime'], true)) {
+            $this->uses[] = $this->types->read($builtin, 'key');
+            return $builtin;
+        }
+        $name = $this->fullName($token[1]);
+        $this->uses[] = strtolower($name);
+        return $this->types->find($name) ?? $this->types->reference($name);
+    }
+
+    /** The full name: a leading backslash, an import or the current namespace decides. */
+    private function fullName(string $name): string
+    {
+        if ($name[0] === '\\') {
+            return ltrim($name, '\\');
+        }
+        $first = strtolower(strtok($name, '\\'));
+        if (isset($this->imports[$first])) {
+            return $this->imports[$first] . substr($name, strlen($first));
+        }
+        return $this->namespace === '' ? $name : $this->namespace . '\\' . $name;
+    }
+
+    // ---- helpers -----------------------------------------------------------------------------------------------
+
+    private function amp(?array $token): bool
+    {
+        return $token !== null && ($token[0] === T_AMPERSAND_NOT_FOLLOWED_BY_VAR_OR_VARARG || $token[1] === '&');
+    }
+
+    private function is(int $offset, int $id, ?string $text = null): bool
     {
         $token = $this->t[$this->i + $offset] ?? null;
-        return $token !== null && (is_int($what) ? $token[0] === $what : $token[1] === $what);
+        return $token !== null && ($text === null ? $token[0] === $id : $token[1] === $text);
     }
 
-    private function prevIs(int|string|null ...$what): bool
+    private function isName(int $offset): bool
     {
-        $token = $this->t[$this->i - 1] ?? null;
-        foreach ($what as $w) {
-            if ($w === null ? $token === null : ($token !== null && (is_int($w) ? $token[0] === $w : $token[1] === $w))) {
-                return true;
+        $token = $this->t[$this->i + $offset] ?? null;
+        return $token !== null && in_array($token[0], self::NAMES, true);
+    }
+
+    private function prevIs(int $id): bool
+    {
+        return $this->i > 0 && $this->t[$this->i - 1][0] === $id;
+    }
+
+    /** The index of the bracket that closes the one at `$open`. */
+    private function closing(int $open, string $in = '(', string $out = ')'): int
+    {
+        for ($depth = 0, $n = count($this->t), $j = $open; $j < $n; $j++) {
+            $depth += $this->t[$j][1] === $in ? 1 : ($this->t[$j][1] === $out ? -1 : 0);
+            if ($depth === 0) {
+                return $j;
             }
         }
-        return false;
+        return $n - 1;
+    }
+
+    /** The tokens between `$from` and `$to`, split by the commas of the top level. */
+    private function split(int $from, int $to): array
+    {
+        $parts = [[]];
+        $depth = 0;
+        for ($j = $from; $j < $to; $j++) {
+            $text = $this->t[$j][1];
+            $depth += in_array($text, ['(', '['], true) || $this->t[$j][0] === T_ATTRIBUTE ? 1 : (in_array($text, [')', ']'], true) ? -1 : 0);
+            $text === ',' && $depth === 0 ? $parts[] = [] : $parts[array_key_last($parts)][] = $this->t[$j];
+        }
+        return array_values(array_filter($parts));
     }
 }

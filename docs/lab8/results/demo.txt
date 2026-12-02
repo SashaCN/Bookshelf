@@ -1,92 +1,150 @@
-Translator tables for sample.php
+== 1. The type table after the initialization (41 records) ==
+ id  name                               kind         size  decl parent                   interfaces / members
+  0  int                                scalar       8     yes  -                        -
+  1  float                              scalar       8     yes  -                        -
+  2  string                             scalar       -     yes  -                        -
+  3  bool                               scalar       1     yes  -                        -
+  4  true                               scalar       1     yes  -                        -
+  5  false                              scalar       1     yes  -                        -
+  6  null                               special      0     yes  -                        -
+  7  array                              compound     -     yes  -                        -
+  8  object                             compound     -     yes  -                        -
+  9  callable                           compound     -     yes  -                        -
+ 10  iterable                           compound     -     yes  -                        -
+ 11  mixed                              special      -     yes  -                        -
+ 12  void                               special      0     yes  -                        -
+ 13  never                              special      0     yes  -                        -
+ 14  self                               relative     -     yes  -                        -
+ 15  static                             relative     -     yes  -                        -
+ 16  parent                             relative     -     yes  -                        -
+ 17  resource                           runtime      -     no   -                        -
+ 18  Traversable                        interface    -     yes  -                        -
+ 19  Iterator                           interface    -     yes  -                        Traversable
+ 20  IteratorAggregate                  interface    -     yes  -                        Traversable
+ 21  ArrayAccess                        interface    -     yes  -                        -
+ 22  Countable                          interface    -     yes  -                        -
+ 23  Stringable                         interface    -     yes  -                        -
+ 24  JsonSerializable                   interface    -     yes  -                        -
+ 25  Throwable                          interface    -     yes  -                        Stringable
+ 26  UnitEnum                           interface    -     yes  -                        -
+ 27  BackedEnum                         interface    -     yes  -                        UnitEnum
+ 28  DateTimeInterface                  interface    -     yes  -                        -
+ 29  stdClass                           class        -     yes  -                        -
+ 30  Closure                            class        -     yes  -                        -
+ 31  Generator                          class        -     yes  -                        Iterator
+ 32  Exception                          class        -     yes  -                        Throwable
+ 33  Error                              class        -     yes  -                        Throwable
+ 34  TypeError                          class        -     yes  Error                    -
+ 35  ValueError                         class        -     yes  Error                    -
+ 36  LogicException                     class        -     yes  Exception                -
+ 37  InvalidArgumentException           class        -     yes  LogicException           -
+ 38  RuntimeException                   class        -     yes  Exception                -
+ 39  DateTime                           class        -     yes  -                        DateTimeInterface
+ 40  DateTimeImmutable                  class        -     yes  -                        DateTimeInterface
+chains: 61 buckets, longest 4, empty 32, average probes 1.366
 
-Log of the translation
-  class Shape -> type #18
-  method Shape::area(0 params) -> proc #8
-  class Base -> type #19
-  method Base::name(0 params) -> proc #9
-  class Circle extends Base -> type #20
-  method Circle::__construct(1 params) -> proc #10
-  method Circle::area(0 params) -> proc #11
-  method Circle::name(0 params) -> proc #12
-  function total(2 params) -> proc #13
-  global $config -> identifier #43
-  call of strlen() with 1 arguments: ok
-  closure {closure}#1(1 params) -> proc #14
-  label done defined at address 17, fix-up of goto at 13
-  call of intdiv() with 2 arguments: ok
-  call of sprintf() with 2 arguments: ok
+== 2. After scanning sample.php: the user part (58 records in all) ==
+ id  name                               kind         size  decl parent                   interfaces / members
+ 41  App\Demo\Status                    enum         -     yes  -                        BackedEnum
+ 42  App\Demo\Shape                     interface    -     yes  -                        Countable
+ 43  App\Demo\Loggable                  trait        -     no   -                        -
+ 44  ?string                            nullable     -     yes  -                        null,string
+ 45  App\Demo\Base                      class        -     yes  -                        App\Demo\Shape,Stringable
+ 46  int|string                         union        -     yes  -                        int,string
+ 47  ?DateTimeInterface                 nullable     -     yes  -                        DateTimeInterface,null
+ 48  App\Demo\Circle                    class        -     yes  App\Demo\Base            -
+ 49  App\Demo\Cache                     class        -     yes  -                        -
+ 50  ?App\Demo\Cache                    nullable     -     yes  -                        App\Demo\Cache,null
+ 51  App\Demo\Cache|App\Demo\Circle|null union        -     yes  -                        App\Demo\Cache,App\Demo\Circle,null
+ 52  App\Demo\Shape&Countable           intersection -     yes  -                        App\Demo\Shape,Countable
+ 53  (App\Demo\Shape&Countable)|null    union        -     yes  -                        App\Demo\Shape&Countable,null
+ 54  App\Demo\Shape&Stringable          intersection -     yes  -                        App\Demo\Shape,Stringable
+ 55  bool|iterable                      union        -     yes  -                        bool,iterable
+ 56  float|int                          union        -     yes  -                        float,int
+ 58  ?App\Demo\Status                   nullable     -     yes  -                        App\Demo\Status,null
 
-== Identifier table (keywords not shown; 34 records in all) ==
-id | name | kind | scope | type | ref | addr | flags | init
-25 | App\Demo | namespace | 0 | - | - | - | - | yes
-26 | LIMIT | constant | 0 | - | 17 | - | - | yes
-27 | Shape | class | 0 | Shape | 18 | - | interface | yes
-29 | Base | class | 0 | Base | 19 | - | class,abstract | yes
-33 | Circle | class | 0 | Circle | 20 | - | class,final | yes
-39 | total | function | 0 | int | 13 | - | - | yes
-43 | $config | variable | 0 | - | - | 0 | - | no
-51 | $count | variable | 0 | - | - | 1 | - | yes
-52 | $text | variable | 0 | - | - | 2 | - | yes
+log of the translator:
+  line 5: namespace App\Demo
+  line 11: enum App\Demo\Status
+  line 22: interface App\Demo\Shape
+  line 27: trait App\Demo\Loggable
+  line 32: class App\Demo\Base
+  line 48: class App\Demo\Circle extends App\Demo\Base
+  line 75: class App\Demo\Cache
+  line 96: class class@anonymous#1 extends App\Demo\Cache (local to fn#10 probe)
 
-== Scope exits (records deleted) ==
-scope | removed
-class Shape | area
-class Base | VERSION, $id, name
-function Circle::__construct | $r
-function Circle::area | 
-function Circle::name | 
-class Circle | $r, __construct, area, name
-closure {closure}#1 | $x, $sum
-function total | $items, $limit, $calls, $config, $sum, $i, $item, $double
+the end of a block deleted:
+  fn#10 probe: class@anonymous#1
 
-== Type table: user types (21 types in all) ==
-id | name | kind | parent | members
-18 | Shape | class | - | 1
-19 | Base | class | - | 3
-20 | Circle | class | Base | 4
+errors: none
+type names written, by construct:
+  declaration            7
+  return                15
+  cast                   3
+  extends                3
+  property               6
+  implements             3
+  use trait              1
+  class constant         1
+  parameter             12
+  instanceof             2
+  settype                1
+  catch                  2
 
-== Constant table: user constants and literals (26 records in all) ==
-id | name | kind | type | value
-17 | LIMIT | user | int | 10
-18 | int:10 | literal | int | 10
-19 | Base::VERSION | user | string | '1.0'
-20 | string:'1.0' | literal | string | '1.0'
-21 | int:0 | literal | int | 0
-22 | int:2 | literal | int | 2
-23 | string:'circle' | literal | string | 'circle'
-24 | int:3 | literal | int | 3
-25 | string:'%d items' | literal | string | '%d items'
+== 3. Operations on that table ==
+  search     find('app\demo\CIRCLE')                  48
+  search     find('INT')                              0
+  search     find('integer')                          - (not a type of a declaration)
+  read       read(48, 'parent')                       45 (App\Demo\Base)
+  write      write(Circle, 'ident', 5)                ident = 5
+  accepts    int to float                             yes
+  accepts    null to ?string                          yes
+  accepts    Circle to Shape                          yes
+  accepts    Shape to Circle                          no
+  accepts    string to int (strict / not strict)      no / yes
+  accepts    everything to mixed (Circle)             yes
+  accepts    never to Circle                          yes
+  delete     delete(?Status)                          records 58 -> 57, find('?App\Demo\Status') = -
+  reorganize reorganize() of the backend table        79 records, buckets 61 -> 79, longest chain 5 -> 5, average probes 1.646 -> 1.43
 
-== Procedure table: user functions (14 records in all, built-in ones included) ==
-id | name | kind | params | min | max | returns | addr
-8 | Shape::area | function | - | 0 | 0 | float | -
-9 | Base::name | function | - | 0 | 0 | string | -
-10 | Circle::__construct | function | float $r | 1 | 1 | mixed | 7
-11 | Circle::area | function | - | 0 | 0 | float | 8
-12 | Circle::name | function | - | 0 | 0 | string | 9
-13 | total | function | array $items, int $limit? | 1 | 2 | int | 10
-
-== Label table (jumps and fix-ups) ==
-pc | op | label | target
-13 | goto | done | 17
-
-== Operators met (from the operation table) ==
-operator | count | precedence | associativity
-= (infix) | 9 | 6 | right
--> (infix) | 2 | 25 | left
-* (infix) | 2 | 19 | left
-** (infix) | 1 | 23 | right
-> (infix) | 1 | 15 | none
-+= (infix) | 1 | 6 | right
-+ (infix) | 1 | 18 | left
-?? (infix) | 1 | 8 | right
-
-Constants of the language used: {"M_PI":1,"LIMIT":1}
-Errors found: none
-
-Statistics of the hash tables (chains)
-  identifiers: {"records":34,"buckets":61,"longest":2,"empty":33,"avg_probes":1.176}
-  constants: {"records":26,"buckets":31,"longest":2,"empty":9,"avg_probes":1.154}
-  procedures: {"records":14,"buckets":31,"longest":2,"empty":18,"avg_probes":1.071}
-  operations: 70 records, load 0.272
+== 4. The real backend (app/Enums, app/Models): 23 files ==
+user types: 23 (14 class, 8 enum, 1 trait)
+ id  name                               kind         size  decl parent                   interfaces / members
+ 41  App\Enums\BookSource               enum         -     yes  -                        BackedEnum
+ 42  App\Enums\BookStatus               enum         -     yes  -                        BackedEnum
+ 43  App\Enums\PostType                 enum         -     yes  -                        BackedEnum
+ 44  App\Enums\QuoteType                enum         -     yes  -                        BackedEnum
+ 45  App\Enums\ReaderError              enum         -     yes  -                        BackedEnum
+ 46  App\Enums\ReportReason             enum         -     yes  -                        BackedEnum
+ 47  App\Enums\ReportStatus             enum         -     yes  -                        BackedEnum
+ 48  App\Enums\ReportableType           enum         -     yes  -                        BackedEnum
+ 50  App\Models\Author                  class        -     yes  Illuminate\Database\Eloquent\Model -
+ 53  App\Models\Book                    class        -     yes  Illuminate\Database\Eloquent\Model -
+ 56  App\Models\BookChapter             class        -     yes  Illuminate\Database\Eloquent\Model -
+ 57  App\Models\BookText                class        -     yes  Illuminate\Database\Eloquent\Model -
+ 58  App\Models\Comment                 class        -     yes  Illuminate\Database\Eloquent\Model -
+ 59  App\Models\Concerns\VisibleToReaders trait        -     no   -                        -
+ 61  App\Models\Post                    class        -     yes  Illuminate\Database\Eloquent\Model -
+ 63  App\Models\User                    class        -     yes  Illuminate\Foundation\Auth\User -
+ 64  App\Models\Quote                   class        -     yes  Illuminate\Database\Eloquent\Model -
+ 66  App\Models\ReadingGoal             class        -     yes  Illuminate\Database\Eloquent\Model -
+ 67  App\Models\ReadingLog              class        -     yes  Illuminate\Database\Eloquent\Model -
+ 68  App\Models\Report                  class        -     yes  Illuminate\Database\Eloquent\Model -
+ 70  App\Models\Tag                     class        -     yes  Illuminate\Database\Eloquent\Model -
+ 75  App\Models\UserBook                class        -     yes  Illuminate\Database\Eloquent\Model -
+ 78  App\Models\UserBookRead            class        -     yes  Illuminate\Database\Eloquent\Model -
+composite types found: 3 (?array, Illuminate\Database\Eloquent\Builder|Illuminate\Database\Query\Builder, ?int)
+types declared in other files (external stubs): 12
+  Illuminate\Database\Eloquent\Model
+  Illuminate\Database\Eloquent\Factories\HasFactory
+  Illuminate\Database\Eloquent\Relations\BelongsToMany
+  Illuminate\Database\Eloquent\Relations\HasMany
+  Illuminate\Database\Eloquent\Relations\BelongsTo
+  Illuminate\Database\Eloquent\Relations\MorphMany
+  Illuminate\Database\Eloquent\Builder
+  Illuminate\Database\Eloquent\Relations\MorphTo
+  Illuminate\Foundation\Auth\User
+  Illuminate\Notifications\Notifiable
+  Illuminate\Database\Query\Builder
+  Illuminate\Database\Eloquent\Relations\HasOne
+errors: none

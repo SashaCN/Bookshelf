@@ -1,431 +1,1297 @@
 {
-    "identifiers": [
-        [
-            25,
-            "App\\Demo",
-            "namespace",
-            0,
-            "-",
-            null,
-            null,
-            [],
-            true
+    "init": {
+        "count": 41,
+        "rows": [
+            {
+                "id": 0,
+                "name": "int",
+                "kind": "scalar",
+                "size": 8,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 1,
+                "name": "float",
+                "kind": "scalar",
+                "size": 8,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 2,
+                "name": "string",
+                "kind": "scalar",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 3,
+                "name": "bool",
+                "kind": "scalar",
+                "size": 1,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 4,
+                "name": "true",
+                "kind": "scalar",
+                "size": 1,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 5,
+                "name": "false",
+                "kind": "scalar",
+                "size": 1,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 6,
+                "name": "null",
+                "kind": "special",
+                "size": 0,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": true,
+                "defined": true
+            },
+            {
+                "id": 7,
+                "name": "array",
+                "kind": "compound",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 8,
+                "name": "object",
+                "kind": "compound",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 9,
+                "name": "callable",
+                "kind": "compound",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 10,
+                "name": "iterable",
+                "kind": "compound",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 11,
+                "name": "mixed",
+                "kind": "special",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": true,
+                "defined": true
+            },
+            {
+                "id": 12,
+                "name": "void",
+                "kind": "special",
+                "size": 0,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 13,
+                "name": "never",
+                "kind": "special",
+                "size": 0,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 14,
+                "name": "self",
+                "kind": "relative",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 15,
+                "name": "static",
+                "kind": "relative",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 16,
+                "name": "parent",
+                "kind": "relative",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 17,
+                "name": "resource",
+                "kind": "runtime",
+                "size": null,
+                "declarable": false,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 18,
+                "name": "Traversable",
+                "kind": "interface",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 19,
+                "name": "Iterator",
+                "kind": "interface",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "Traversable"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 20,
+                "name": "IteratorAggregate",
+                "kind": "interface",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "Traversable"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 21,
+                "name": "ArrayAccess",
+                "kind": "interface",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 22,
+                "name": "Countable",
+                "kind": "interface",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 23,
+                "name": "Stringable",
+                "kind": "interface",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 24,
+                "name": "JsonSerializable",
+                "kind": "interface",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 25,
+                "name": "Throwable",
+                "kind": "interface",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "Stringable"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 26,
+                "name": "UnitEnum",
+                "kind": "interface",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 27,
+                "name": "BackedEnum",
+                "kind": "interface",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "UnitEnum"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 28,
+                "name": "DateTimeInterface",
+                "kind": "interface",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 29,
+                "name": "stdClass",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 30,
+                "name": "Closure",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 31,
+                "name": "Generator",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "Iterator"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 32,
+                "name": "Exception",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "Throwable"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 33,
+                "name": "Error",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "Throwable"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 34,
+                "name": "TypeError",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Error",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 35,
+                "name": "ValueError",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Error",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 36,
+                "name": "LogicException",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Exception",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 37,
+                "name": "InvalidArgumentException",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "LogicException",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 38,
+                "name": "RuntimeException",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Exception",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 39,
+                "name": "DateTime",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "DateTimeInterface"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 40,
+                "name": "DateTimeImmutable",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "DateTimeInterface"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            }
         ],
-        [
-            26,
-            "LIMIT",
-            "constant",
-            0,
-            "-",
-            17,
-            null,
-            [],
-            true
-        ],
-        [
-            27,
-            "Shape",
-            "class",
-            0,
-            "Shape",
-            18,
-            null,
-            [
-                "interface"
-            ],
-            true
-        ],
-        [
-            29,
-            "Base",
-            "class",
-            0,
-            "Base",
-            19,
-            null,
-            [
-                "class",
-                "abstract"
-            ],
-            true
-        ],
-        [
-            33,
-            "Circle",
-            "class",
-            0,
-            "Circle",
-            20,
-            null,
-            [
-                "class",
-                "final"
-            ],
-            true
-        ],
-        [
-            39,
-            "total",
-            "function",
-            0,
-            "int",
-            13,
-            null,
-            [],
-            true
-        ],
-        [
-            43,
-            "$config",
-            "variable",
-            0,
-            "-",
-            null,
-            0,
-            [],
-            false
-        ],
-        [
-            51,
-            "$count",
-            "variable",
-            0,
-            "-",
-            null,
-            1,
-            [],
-            true
-        ],
-        [
-            52,
-            "$text",
-            "variable",
-            0,
-            "-",
-            null,
-            2,
-            [],
-            true
-        ]
-    ],
-    "user_types": [
-        {
-            "id": 18,
-            "name": "Shape",
-            "key": "shape",
-            "kind": "class",
-            "size": null,
-            "declarable": true,
-            "builtin": false,
-            "parent": null,
-            "members": 1
-        },
-        {
-            "id": 19,
-            "name": "Base",
-            "key": "base",
-            "kind": "class",
-            "size": null,
-            "declarable": true,
-            "builtin": false,
-            "parent": null,
-            "members": 3
-        },
-        {
-            "id": 20,
-            "name": "Circle",
-            "key": "circle",
-            "kind": "class",
-            "size": null,
-            "declarable": true,
-            "builtin": false,
-            "parent": 19,
-            "members": 4
-        }
-    ],
-    "constants": [
-        {
-            "id": 17,
-            "name": "LIMIT",
-            "kind": "user",
-            "type": 1,
-            "value": 10
-        },
-        {
-            "id": 18,
-            "name": "int:10",
-            "kind": "literal",
-            "type": 1,
-            "value": 10
-        },
-        {
-            "id": 19,
-            "name": "Base::VERSION",
-            "kind": "user",
-            "type": 3,
-            "value": "1.0"
-        },
-        {
-            "id": 20,
-            "name": "string:'1.0'",
-            "kind": "literal",
-            "type": 3,
-            "value": "1.0"
-        },
-        {
-            "id": 21,
-            "name": "int:0",
-            "kind": "literal",
-            "type": 1,
-            "value": 0
-        },
-        {
-            "id": 22,
-            "name": "int:2",
-            "kind": "literal",
-            "type": 1,
-            "value": 2
-        },
-        {
-            "id": 23,
-            "name": "string:'circle'",
-            "kind": "literal",
-            "type": 3,
-            "value": "circle"
-        },
-        {
-            "id": 24,
-            "name": "int:3",
-            "kind": "literal",
-            "type": 1,
-            "value": 3
-        },
-        {
-            "id": 25,
-            "name": "string:'%d items'",
-            "kind": "literal",
-            "type": 3,
-            "value": "%d items"
-        }
-    ],
-    "procedures": [
-        {
-            "id": 8,
-            "name": "Shape::area",
-            "kind": "function",
-            "origin": "user",
-            "params": [],
-            "min": 0,
-            "max": 0,
-            "returns": [
-                2
-            ],
-            "addr": null,
-            "ident": 28
-        },
-        {
-            "id": 9,
-            "name": "Base::name",
-            "kind": "function",
-            "origin": "user",
-            "params": [],
-            "min": 0,
-            "max": 0,
-            "returns": [
-                3
-            ],
-            "addr": null,
-            "ident": 32
-        },
-        {
-            "id": 10,
-            "name": "Circle::__construct",
-            "kind": "function",
-            "origin": "user",
-            "params": [
-                {
-                    "type": [
-                        2
-                    ],
-                    "optional": false,
-                    "variadic": false,
-                    "byRef": false,
-                    "name": "r"
-                }
-            ],
-            "min": 1,
-            "max": 1,
-            "returns": [
-                11
-            ],
-            "addr": 7,
-            "ident": 35
-        },
-        {
-            "id": 11,
-            "name": "Circle::area",
-            "kind": "function",
-            "origin": "user",
-            "params": [],
-            "min": 0,
-            "max": 0,
-            "returns": [
-                2
-            ],
-            "addr": 8,
-            "ident": 37
-        },
-        {
-            "id": 12,
-            "name": "Circle::name",
-            "kind": "function",
-            "origin": "user",
-            "params": [],
-            "min": 0,
-            "max": 0,
-            "returns": [
-                3
-            ],
-            "addr": 9,
-            "ident": 38
-        },
-        {
-            "id": 13,
-            "name": "total",
-            "kind": "function",
-            "origin": "user",
-            "params": [
-                {
-                    "type": [
-                        4
-                    ],
-                    "optional": false,
-                    "variadic": false,
-                    "byRef": false,
-                    "name": "items"
-                },
-                {
-                    "type": [
-                        1
-                    ],
-                    "optional": true,
-                    "variadic": false,
-                    "byRef": false,
-                    "name": "limit"
-                }
-            ],
-            "min": 1,
-            "max": 2,
-            "returns": [
-                1
-            ],
-            "addr": 10,
-            "ident": 39
-        }
-    ],
-    "jumps": {
-        "13": {
-            "op": "goto",
-            "label": "done",
-            "target": 17
-        }
-    },
-    "errors": [],
-    "operators": {
-        "= (infix)": 9,
-        "-> (infix)": 2,
-        "* (infix)": 2,
-        "** (infix)": 1,
-        "> (infix)": 1,
-        "+= (infix)": 1,
-        "+ (infix)": 1,
-        "?? (infix)": 1
-    },
-    "constant_uses": {
-        "M_PI": 1,
-        "LIMIT": 1
-    },
-    "scope_exits": [
-        {
-            "scope": "class Shape",
-            "removed": [
-                "area"
-            ]
-        },
-        {
-            "scope": "class Base",
-            "removed": [
-                "VERSION",
-                "$id",
-                "name"
-            ]
-        },
-        {
-            "scope": "function Circle::__construct",
-            "removed": [
-                "$r"
-            ]
-        },
-        {
-            "scope": "function Circle::area",
-            "removed": []
-        },
-        {
-            "scope": "function Circle::name",
-            "removed": []
-        },
-        {
-            "scope": "class Circle",
-            "removed": [
-                "$r",
-                "__construct",
-                "area",
-                "name"
-            ]
-        },
-        {
-            "scope": "closure {closure}#1",
-            "removed": [
-                "$x",
-                "$sum"
-            ]
-        },
-        {
-            "scope": "function total",
-            "removed": [
-                "$items",
-                "$limit",
-                "$calls",
-                "$config",
-                "$sum",
-                "$i",
-                "$item",
-                "$double"
-            ]
-        }
-    ],
-    "stats": {
-        "identifiers": {
-            "records": 34,
+        "stats": {
+            "records": 41,
             "buckets": 61,
-            "longest": 2,
-            "empty": 33,
-            "avg_probes": 1.176
+            "longest": 4,
+            "empty": 32,
+            "avg_probes": 1.366
+        }
+    },
+    "sample": {
+        "count": 58,
+        "rows": [
+            {
+                "id": 41,
+                "name": "App\\Demo\\Status",
+                "kind": "enum",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "BackedEnum"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 42,
+                "name": "App\\Demo\\Shape",
+                "kind": "interface",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "Countable"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 43,
+                "name": "App\\Demo\\Loggable",
+                "kind": "trait",
+                "size": null,
+                "declarable": false,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 44,
+                "name": "?string",
+                "kind": "nullable",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [
+                    "null",
+                    "string"
+                ],
+                "scope": "",
+                "nullable": true,
+                "defined": true
+            },
+            {
+                "id": 45,
+                "name": "App\\Demo\\Base",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "App\\Demo\\Shape",
+                    "Stringable"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 46,
+                "name": "int|string",
+                "kind": "union",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [
+                    "int",
+                    "string"
+                ],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 47,
+                "name": "?DateTimeInterface",
+                "kind": "nullable",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [
+                    "DateTimeInterface",
+                    "null"
+                ],
+                "scope": "",
+                "nullable": true,
+                "defined": true
+            },
+            {
+                "id": 48,
+                "name": "App\\Demo\\Circle",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "App\\Demo\\Base",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 49,
+                "name": "App\\Demo\\Cache",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 50,
+                "name": "?App\\Demo\\Cache",
+                "kind": "nullable",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [
+                    "App\\Demo\\Cache",
+                    "null"
+                ],
+                "scope": "",
+                "nullable": true,
+                "defined": true
+            },
+            {
+                "id": 51,
+                "name": "App\\Demo\\Cache|App\\Demo\\Circle|null",
+                "kind": "union",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [
+                    "App\\Demo\\Cache",
+                    "App\\Demo\\Circle",
+                    "null"
+                ],
+                "scope": "",
+                "nullable": true,
+                "defined": true
+            },
+            {
+                "id": 52,
+                "name": "App\\Demo\\Shape&Countable",
+                "kind": "intersection",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [
+                    "App\\Demo\\Shape",
+                    "Countable"
+                ],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 53,
+                "name": "(App\\Demo\\Shape&Countable)|null",
+                "kind": "union",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [
+                    "App\\Demo\\Shape&Countable",
+                    "null"
+                ],
+                "scope": "",
+                "nullable": true,
+                "defined": true
+            },
+            {
+                "id": 54,
+                "name": "App\\Demo\\Shape&Stringable",
+                "kind": "intersection",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [
+                    "App\\Demo\\Shape",
+                    "Stringable"
+                ],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 55,
+                "name": "bool|iterable",
+                "kind": "union",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [
+                    "bool",
+                    "iterable"
+                ],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 56,
+                "name": "float|int",
+                "kind": "union",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [
+                    "float",
+                    "int"
+                ],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 58,
+                "name": "?App\\Demo\\Status",
+                "kind": "nullable",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [],
+                "members": [
+                    "App\\Demo\\Status",
+                    "null"
+                ],
+                "scope": "",
+                "nullable": true,
+                "defined": true
+            }
+        ],
+        "log": [
+            "line 5: namespace App\\Demo",
+            "line 11: enum App\\Demo\\Status",
+            "line 22: interface App\\Demo\\Shape",
+            "line 27: trait App\\Demo\\Loggable",
+            "line 32: class App\\Demo\\Base",
+            "line 48: class App\\Demo\\Circle extends App\\Demo\\Base",
+            "line 75: class App\\Demo\\Cache",
+            "line 96: class class@anonymous#1 extends App\\Demo\\Cache (local to fn#10 probe)"
+        ],
+        "exits": [
+            {
+                "scope": "fn#10 probe",
+                "removed": [
+                    "class@anonymous#1"
+                ]
+            }
+        ],
+        "errors": [],
+        "constructs": {
+            "declaration": 7,
+            "return": 15,
+            "cast": 3,
+            "extends": 3,
+            "property": 6,
+            "implements": 3,
+            "use trait": 1,
+            "class constant": 1,
+            "parameter": 12,
+            "instanceof": 2,
+            "settype": 1,
+            "catch": 2
         },
-        "constants": {
-            "records": 26,
-            "buckets": 31,
-            "longest": 2,
-            "empty": 9,
-            "avg_probes": 1.154
+        "stats": {
+            "records": 58,
+            "buckets": 61,
+            "longest": 4,
+            "empty": 24,
+            "avg_probes": 1.466
+        }
+    },
+    "backend": {
+        "files": 23,
+        "defined": 23,
+        "kinds": {
+            "class": 14,
+            "enum": 8,
+            "trait": 1
         },
-        "procedures": {
-            "records": 14,
-            "buckets": 31,
-            "longest": 2,
-            "empty": 18,
-            "avg_probes": 1.071
-        },
-        "operations_load": 0.272
-    }
+        "rows": [
+            {
+                "id": 41,
+                "name": "App\\Enums\\BookSource",
+                "kind": "enum",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "BackedEnum"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 42,
+                "name": "App\\Enums\\BookStatus",
+                "kind": "enum",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "BackedEnum"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 43,
+                "name": "App\\Enums\\PostType",
+                "kind": "enum",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "BackedEnum"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 44,
+                "name": "App\\Enums\\QuoteType",
+                "kind": "enum",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "BackedEnum"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 45,
+                "name": "App\\Enums\\ReaderError",
+                "kind": "enum",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "BackedEnum"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 46,
+                "name": "App\\Enums\\ReportReason",
+                "kind": "enum",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "BackedEnum"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 47,
+                "name": "App\\Enums\\ReportStatus",
+                "kind": "enum",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "BackedEnum"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 48,
+                "name": "App\\Enums\\ReportableType",
+                "kind": "enum",
+                "size": null,
+                "declarable": true,
+                "parent": null,
+                "interfaces": [
+                    "BackedEnum"
+                ],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 50,
+                "name": "App\\Models\\Author",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 53,
+                "name": "App\\Models\\Book",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 56,
+                "name": "App\\Models\\BookChapter",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 57,
+                "name": "App\\Models\\BookText",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 58,
+                "name": "App\\Models\\Comment",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 59,
+                "name": "App\\Models\\Concerns\\VisibleToReaders",
+                "kind": "trait",
+                "size": null,
+                "declarable": false,
+                "parent": null,
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 61,
+                "name": "App\\Models\\Post",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 63,
+                "name": "App\\Models\\User",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Foundation\\Auth\\User",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 64,
+                "name": "App\\Models\\Quote",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 66,
+                "name": "App\\Models\\ReadingGoal",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 67,
+                "name": "App\\Models\\ReadingLog",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 68,
+                "name": "App\\Models\\Report",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 70,
+                "name": "App\\Models\\Tag",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 75,
+                "name": "App\\Models\\UserBook",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            },
+            {
+                "id": 78,
+                "name": "App\\Models\\UserBookRead",
+                "kind": "class",
+                "size": null,
+                "declarable": true,
+                "parent": "Illuminate\\Database\\Eloquent\\Model",
+                "interfaces": [],
+                "members": [],
+                "scope": "",
+                "nullable": false,
+                "defined": true
+            }
+        ],
+        "external": [
+            "Illuminate\\Database\\Eloquent\\Model",
+            "Illuminate\\Database\\Eloquent\\Factories\\HasFactory",
+            "Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany",
+            "Illuminate\\Database\\Eloquent\\Relations\\HasMany",
+            "Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
+            "Illuminate\\Database\\Eloquent\\Relations\\MorphMany",
+            "Illuminate\\Database\\Eloquent\\Builder",
+            "Illuminate\\Database\\Eloquent\\Relations\\MorphTo",
+            "Illuminate\\Foundation\\Auth\\User",
+            "Illuminate\\Notifications\\Notifiable",
+            "Illuminate\\Database\\Query\\Builder",
+            "Illuminate\\Database\\Eloquent\\Relations\\HasOne"
+        ],
+        "composite": [
+            "?array",
+            "Illuminate\\Database\\Eloquent\\Builder|Illuminate\\Database\\Query\\Builder",
+            "?int"
+        ],
+        "errors": [],
+        "stats": {
+            "records": 79,
+            "buckets": 61,
+            "longest": 5,
+            "empty": 16,
+            "avg_probes": 1.646
+        }
+    },
+    "operations": [
+        [
+            "search",
+            "find('app\\demo\\CIRCLE')",
+            48
+        ],
+        [
+            "search",
+            "find('INT')",
+            0
+        ],
+        [
+            "search",
+            "find('integer')",
+            "- (not a type of a declaration)"
+        ],
+        [
+            "read",
+            "read(48, 'parent')",
+            "45 (App\\Demo\\Base)"
+        ],
+        [
+            "write",
+            "write(Circle, 'ident', 5)",
+            "ident = 5"
+        ],
+        [
+            "accepts",
+            "int to float",
+            "yes"
+        ],
+        [
+            "accepts",
+            "null to ?string",
+            "yes"
+        ],
+        [
+            "accepts",
+            "Circle to Shape",
+            "yes"
+        ],
+        [
+            "accepts",
+            "Shape to Circle",
+            "no"
+        ],
+        [
+            "accepts",
+            "string to int (strict / not strict)",
+            "no / yes"
+        ],
+        [
+            "accepts",
+            "everything to mixed (Circle)",
+            "yes"
+        ],
+        [
+            "accepts",
+            "never to Circle",
+            "yes"
+        ],
+        [
+            "delete",
+            "delete(?Status)",
+            "records 58 -> 57, find('?App\\Demo\\Status') = -"
+        ],
+        [
+            "reorganize",
+            "reorganize() of the backend table",
+            "79 records, buckets 61 -> 79, longest chain 5 -> 5, average probes 1.646 -> 1.43"
+        ]
+    ]
 }

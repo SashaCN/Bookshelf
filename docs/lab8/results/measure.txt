@@ -1,0 +1,26 @@
+A: backend/app (the code of the project)
+  150 files, 191 types in the table (150 declared + 41 built-in), 1415 uses of type names,
+  157 different names used, 45 of them are not declared in the scanned code (external)
+  searches: 1415 (the linear list: the first 1415)
+  organization                                                  probes moves/add  fill, ms search ms     size
+  unordered list, linear search                                  96.59         1         0       5.6        -
+  ordered array, binary search                                    6.88     35.35       0.6       4.4        -
+  open addressing (pjw), table doubles at load 0.5                1.45      2.16       2.4       6.6      521
+  chains (pjw), 61 buckets, never reorganized                     3.58         1       1.4       7.4       61
+  chains (sum), reorganized to a prime number of buckets          1.67         1       0.8       4.9      191
+  chains (poly31), reorganized to a prime number of buckets       1.54         1       0.9       5.3      191
+  chains (pjw), reorganized to a prime number of buckets          1.45         1       1.2         7      191
+
+B: backend/vendor (the libraries, no tests)
+  10676 files, 9453 types in the table (9412 declared + 41 built-in), 132732 uses of type names,
+  7610 different names used, 691 of them are not declared in the scanned code (external)
+  searches: 22122 (the linear list: the first 1500)
+  organization                                                  probes moves/add  fill, ms search ms     size
+  unordered list, linear search                                 884.32         1       1.8      53.6        -
+  ordered array, binary search                                    12.7    434.49     184.7     110.6        -
+  open addressing (pjw), table doubles at load 0.5                1.12      2.78     245.1     102.7    33703
+  chains (pjw), 61 buckets, never reorganized                   121.86         1      88.7     377.2       61
+  chains (sum), reorganized to a prime number of buckets          1.33         1      58.9        79     9461
+  chains (poly31), reorganized to a prime number of buckets       1.79         1        64      83.9     9461
+  chains (pjw), reorganized to a prime number of buckets          1.45         1      88.5     108.6     9461
+

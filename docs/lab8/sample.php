@@ -1,27 +1,59 @@
 <?php
+
+declare(strict_types=1);
+
 namespace App\Demo;
 
-const LIMIT = 10;
+use Countable;
+use DateTimeInterface as Moment;
+use Stringable;
 
-interface Shape
+enum Status: string
+{
+    case Want = 'want';
+    case Reading = 'reading';
+
+    public function label(): string
+    {
+        return (string) $this->value;
+    }
+}
+
+interface Shape extends Countable
 {
     public function area(): float;
 }
 
-abstract class Base implements Shape
+trait Loggable
 {
-    public const VERSION = "1.0";
-    protected int $id = 0;
+    private ?string $last = null;
+}
+
+abstract class Base implements Shape, Stringable
+{
+    use Loggable;
+
+    public const string VERSION = '1.0';
+    protected int|string $id = 0;
+    public ?Moment $created = null;
+
     abstract public function name(): string;
+
+    public function __toString(): string
+    {
+        return $this->name();
+    }
 }
 
 final class Circle extends Base
 {
-    private readonly float $r;
-
-    public function __construct(float $r)
+    public function __construct(private readonly float $r = 1.0, private ?Cache $cache = null)
     {
-        $this->r = $r;
+    }
+
+    public function name(): string
+    {
+        return 'circle';
     }
 
     public function area(): float
@@ -29,29 +61,48 @@ final class Circle extends Base
         return M_PI * $this->r ** 2;
     }
 
-    public function name(): string
+    public function count(): int
     {
-        return 'circle';
+        return 1;
+    }
+
+    public function same(self|Cache|null $other): static
+    {
+        return $this;
     }
 }
 
-function total(array $items, int $limit = LIMIT): int
+class Cache
 {
-    static $calls = 0;
-    global $config;
-    $sum = 0;
-    foreach ($items as $i => $item) {
-        if ($sum > $limit) {
-            goto done;
-        }
-        $sum += strlen($item);
+    public function both((Shape&Countable)|null $x, Shape&Stringable $y): iterable|bool
+    {
+        return $x instanceof Circle ? [$x] : false;
     }
-    $double = function (int $x) use ($sum): int {
-        return $x * 2 + $sum;
-    };
-    done:
-    return $sum ?? $calls;
 }
 
-$count = intdiv(10, 3);
-$text = sprintf("%d items", $count);
+function total(Shape ...$shapes): float|int
+{
+    $sum = 0;
+    foreach ($shapes as $s) {
+        $sum += $s->area();
+    }
+    settype($sum, 'float');
+    return (int) $sum;
+}
+
+function probe(mixed $value): string
+{
+    try {
+        $local = new class () extends Cache implements Countable {
+            public function count(): int
+            {
+                return 0;
+            }
+        };
+        return gettype($value) . (string) ($local instanceof Countable);
+    } catch (\InvalidArgumentException | \TypeError $e) {
+        return '';
+    }
+}
+
+$fn = fn (int|float $n): ?Status => $n > 1 ? Status::Want : null;

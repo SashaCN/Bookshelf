@@ -1,1349 +1,1944 @@
 {
-    "total": 192,
+    "total": 277,
     "failed": 0,
     "checks": [
         {
-            "table": "Hash functions",
+            "group": "Initialization",
+            "case": "the static part: 18 types of the language and 23 predefined classes",
+            "expected": "[41,41]",
+            "actual": "[41,41]",
+            "ok": true
+        },
+        {
+            "group": "Initialization",
+            "case": "all 18 built-in types of PHP 8.4 are found",
+            "expected": "[\"int\",\"float\",\"string\",\"bool\",\"true\",\"false\",\"null\",\"array\",\"object\",\"callable\",\"iterable\",\"mixed\",\"void\",\"never\",\"self\",\"static\",\"parent\",\"resource\"]",
+            "actual": "[\"int\",\"float\",\"string\",\"bool\",\"true\",\"false\",\"null\",\"array\",\"object\",\"callable\",\"iterable\",\"mixed\",\"void\",\"never\",\"self\",\"static\",\"parent\",\"resource\"]",
+            "ok": true
+        },
+        {
+            "group": "Initialization",
+            "case": "kinds of int, array, null, mixed, self, resource",
+            "expected": "[\"scalar\",\"compound\",\"special\",\"special\",\"relative\",\"runtime\"]",
+            "actual": "[\"scalar\",\"compound\",\"special\",\"special\",\"relative\",\"runtime\"]",
+            "ok": true
+        },
+        {
+            "group": "Initialization",
+            "case": "size of int is 8 bytes, bool 1, null 0, string depends on the value",
+            "expected": "[8,1,0,null]",
+            "actual": "[8,1,0,null]",
+            "ok": true
+        },
+        {
+            "group": "Initialization",
+            "case": "resource cannot be written in a declaration, int can",
+            "expected": "[false,true]",
+            "actual": "[false,true]",
+            "ok": true
+        },
+        {
+            "group": "Initialization",
+            "case": "built-in records are marked as the static part",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Initialization",
+            "case": "null and mixed accept null, int does not",
+            "expected": "[true,true,false]",
+            "actual": "[true,true,false]",
+            "ok": true
+        },
+        {
+            "group": "Initialization",
+            "case": "the ids go from 0 in the order of initialization: int = 0, float = 1",
+            "expected": "[0,1]",
+            "actual": "[0,1]",
+            "ok": true
+        },
+        {
+            "group": "Initialization",
+            "case": "Exception implements Throwable, which extends Stringable",
+            "expected": "[true,true]",
+            "actual": "[true,true]",
+            "ok": true
+        },
+        {
+            "group": "Initialization",
+            "case": "InvalidArgumentException is a LogicException, which is an Exception",
+            "expected": "[\"LogicException\",\"Exception\"]",
+            "actual": "[\"LogicException\",\"Exception\"]",
+            "ok": true
+        },
+        {
+            "group": "Initialization",
+            "case": "no user type exists after initialization",
+            "expected": "0",
+            "actual": "0",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "search is case-insensitive: INT, Int, int give one record",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "class names are case-insensitive too: exception",
+            "expected": "32",
+            "actual": "32",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "a leading backslash is ignored: \\Exception",
+            "expected": "32",
+            "actual": "32",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "integer is not a type of a declaration",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "double is not a type of a declaration",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "boolean is not a type of a declaration",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "gettype() returns \"integer\": it is the type int",
+            "expected": "'int'",
+            "actual": "'int'",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "gettype() returns \"double\": it is the type float",
+            "expected": "'float'",
+            "actual": "'float'",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "gettype() returns \"boolean\": it is the type bool",
+            "expected": "'bool'",
+            "actual": "'bool'",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "gettype() returns \"NULL\" (capital letters): it is the type null",
+            "expected": "'null'",
+            "actual": "'null'",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "gettype() returns \"resource (closed)\": it is resource",
+            "expected": "'resource'",
+            "actual": "'resource'",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "gettype() returns \"unknown type\": no type",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "the names of gettype() are case-sensitive: \"Integer\" is not known",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "settype($v, \"integer\") means int",
+            "expected": "'int'",
+            "actual": "'int'",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "settype($v, \"Double\") means float",
+            "expected": "'float'",
+            "actual": "'float'",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "settype($v, \"resource\") is not allowed",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "the cast (boolean) means bool",
+            "expected": "'bool'",
+            "actual": "'bool'",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "the cast (binary) means string",
+            "expected": "'string'",
+            "actual": "'string'",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "the cast (real) was removed in PHP 8",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Names and aliases",
+            "case": "there is no cast to a class: (Exception)",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Search",
+            "case": "a name that is not in the table",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Search",
+            "case": "one search counts one search and at least one probe",
+            "expected": "[1,true]",
+            "actual": "[1,true]",
+            "ok": true
+        },
+        {
+            "group": "Search",
+            "case": "a full name is found",
+            "expected": "41",
+            "actual": "41",
+            "ok": true
+        },
+        {
+            "group": "Search",
+            "case": "resolve: the name in the namespace goes first",
+            "expected": "41",
+            "actual": "41",
+            "ok": true
+        },
+        {
+            "group": "Search",
+            "case": "resolve: a built-in name is found in a namespace too",
+            "expected": "0",
+            "actual": "0",
+            "ok": true
+        },
+        {
+            "group": "Search",
+            "case": "resolve: a leading backslash is the global name",
+            "expected": "32",
+            "actual": "32",
+            "ok": true
+        },
+        {
+            "group": "Search",
+            "case": "resolve: a name that is not there",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Search",
+            "case": "resolve: a qualified name goes after the namespace: Models\\Book in App",
+            "expected": "41",
+            "actual": "41",
+            "ok": true
+        },
+        {
+            "group": "Search",
+            "case": "resolve: a qualified name is not searched in the global namespace",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Search",
+            "case": "every record is in some chain: the count of the table equals the records of the chains",
+            "expected": "42",
+            "actual": "42",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "the new ids follow the last one: 41, 42, 43, 44",
+            "expected": "[41,42,43,44]",
+            "actual": "[41,42,43,44]",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "kinds of the new types",
+            "expected": "[\"class\",\"interface\",\"trait\",\"enum\"]",
+            "actual": "[\"class\",\"interface\",\"trait\",\"enum\"]",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a user type is not in the static part",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a trait is not a type of a declaration",
+            "expected": "[true,false]",
+            "actual": "[true,false]",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "the same name twice: App\\A",
+            "expected": "'LogicException: already declared'",
+            "actual": "'LogicException: already declared'",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "the same name in other letters: app\\a",
+            "expected": "'LogicException: already declared'",
+            "actual": "'LogicException: already declared'",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a class named Int is not allowed",
+            "expected": "'LogicException: reserved'",
+            "actual": "'LogicException: reserved'",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a class App\\Mixed is not allowed (the name is reserved in a namespace too)",
+            "expected": "'LogicException: reserved'",
+            "actual": "'LogicException: reserved'",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a class named self is not allowed",
+            "expected": "'LogicException: reserved'",
+            "actual": "'LogicException: reserved'",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a class named integer is allowed (it is only a name that gettype() returns)",
+            "expected": "'class'",
+            "actual": "'class'",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a class with a parent and an interface",
+            "expected": "[41,[42]]",
+            "actual": "[41,[42]]",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a class cannot extend an interface",
+            "expected": "'LogicException: cannot extend interface'",
+            "actual": "'LogicException: cannot extend interface'",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a class cannot implement a class",
+            "expected": "'LogicException: not an interface'",
+            "actual": "'LogicException: not an interface'",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "an interface cannot have a parent class",
+            "expected": "'LogicException: cannot extend a class'",
+            "actual": "'LogicException: cannot extend a class'",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "an unknown kind",
+            "expected": "'InvalidArgumentException: Unknown kind'",
+            "actual": "'InvalidArgumentException: Unknown kind'",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a failed add does not leave a record",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "the count: 41 + A, I, T, E, integer, B",
+            "expected": "47",
+            "actual": "47",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a type used before its declaration is a stub (defined = no)",
+            "expected": "[false,[47]]",
+            "actual": "[false,[47]]",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a class may extend a type that is declared later",
+            "expected": "47",
+            "actual": "47",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "the declaration completes the stub: the id stays the same",
+            "expected": "[47,true,[]]",
+            "actual": "[47,true,[]]",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "after that the second declaration is an error",
+            "expected": "'LogicException: already declared'",
+            "actual": "'LogicException: already declared'",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "a cycle: X extends Y, Y extends X",
+            "expected": "'LogicException: own ancestor'",
+            "actual": "'LogicException: own ancestor'",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "reference() of a known name returns the same id",
+            "expected": "41",
+            "actual": "41",
+            "ok": true
+        },
+        {
+            "group": "Adding",
+            "case": "the modifiers and the line are kept",
+            "expected": "[[\"final\"],7]",
+            "actual": "[[\"final\"],7]",
+            "ok": true
+        },
+        {
+            "group": "Read and write of an attribute",
+            "case": "read the whole record: name and kind",
+            "expected": "[\"App\\\\A\",\"class\"]",
+            "actual": "[\"App\\\\A\",\"class\"]",
+            "ok": true
+        },
+        {
+            "group": "Read and write of an attribute",
+            "case": "read one attribute",
+            "expected": "'app\\a'",
+            "actual": "'app\\a'",
+            "ok": true
+        },
+        {
+            "group": "Read and write of an attribute",
+            "case": "an attribute that does not exist is null",
+            "expected": "NULL",
+            "actual": "NULL",
+            "ok": true
+        },
+        {
+            "group": "Read and write of an attribute",
+            "case": "a record that does not exist",
+            "expected": "'OutOfBoundsException: No type'",
+            "actual": "'OutOfBoundsException: No type'",
+            "ok": true
+        },
+        {
+            "group": "Read and write of an attribute",
+            "case": "write the link to the identifier table",
+            "expected": "17",
+            "actual": "17",
+            "ok": true
+        },
+        {
+            "group": "Read and write of an attribute",
+            "case": "write the number of properties",
+            "expected": "3",
+            "actual": "3",
+            "ok": true
+        },
+        {
+            "group": "Read and write of an attribute",
+            "case": "the name cannot be written",
+            "expected": "'LogicException: cannot be written'",
+            "actual": "'LogicException: cannot be written'",
+            "ok": true
+        },
+        {
+            "group": "Read and write of an attribute",
+            "case": "the kind cannot be written",
+            "expected": "'LogicException: cannot be written'",
+            "actual": "'LogicException: cannot be written'",
+            "ok": true
+        },
+        {
+            "group": "Read and write of an attribute",
+            "case": "the static part is read-only: int",
+            "expected": "'LogicException: read-only'",
+            "actual": "'LogicException: read-only'",
+            "ok": true
+        },
+        {
+            "group": "Read and write of an attribute",
+            "case": "write to a record that does not exist",
+            "expected": "'OutOfBoundsException: No type'",
+            "actual": "'OutOfBoundsException: No type'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "?int: the name, the kind and the members",
+            "expected": "[\"?int\",\"nullable\",[0,6]]",
+            "actual": "[\"?int\",\"nullable\",[0,6]]",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "the same ?int is not added twice",
+            "expected": "45",
+            "actual": "45",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "?int and int|null are the same record",
+            "expected": "45",
+            "actual": "45",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "?int accepts null (the flag of the record)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "int|string: the members are sorted, so the name does not depend on the order",
+            "expected": "[\"int|string\",46]",
+            "actual": "[\"int|string\",46]",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "a union without null does not accept null",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "a union of three with null: A|int|null (null is last)",
+            "expected": "[\"A|int|null\",\"union\",true]",
+            "actual": "[\"A|int|null\",\"union\",true]",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "I&J: the name, the kind and the members (sorted)",
+            "expected": "[\"I&J\",\"intersection\",[43,44]]",
+            "actual": "[\"I&J\",\"intersection\",[43,44]]",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "J&I is the same record",
+            "expected": "48",
+            "actual": "48",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "DNF: (I&J)|null",
+            "expected": "[\"(I&J)|null\",\"union\",true]",
+            "actual": "[\"(I&J)|null\",\"union\",true]",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "the composite types are in the dynamic part and have no scope",
+            "expected": "[false,\"\"]",
+            "actual": "[false,\"\"]",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "?null",
+            "expected": "'LogicException: repeated'",
+            "actual": "'LogicException: repeated'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "?mixed",
+            "expected": "'LogicException: mixed cannot be a part'",
+            "actual": "'LogicException: mixed cannot be a part'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "?void",
+            "expected": "'LogicException: void cannot be a part'",
+            "actual": "'LogicException: void cannot be a part'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "int|never",
+            "expected": "'LogicException: never cannot be a part'",
+            "actual": "'LogicException: never cannot be a part'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "int|resource",
+            "expected": "'LogicException: resource cannot be a part'",
+            "actual": "'LogicException: resource cannot be a part'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "int|int",
+            "expected": "'LogicException: repeated'",
+            "actual": "'LogicException: repeated'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "one type in a union",
+            "expected": "'LogicException: at least two'",
+            "actual": "'LogicException: at least two'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "a nested union",
+            "expected": "'LogicException: cannot contain the union'",
+            "actual": "'LogicException: cannot contain the union'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "bool|false is redundant",
+            "expected": "'LogicException: redundant'",
+            "actual": "'LogicException: redundant'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "true|false must be bool",
+            "expected": "'LogicException: must be written as bool'",
+            "actual": "'LogicException: must be written as bool'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "iterable|array is redundant",
+            "expected": "'LogicException: already contains'",
+            "actual": "'LogicException: already contains'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "object|A is redundant",
+            "expected": "'LogicException: already contains'",
+            "actual": "'LogicException: already contains'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "a trait in a union",
+            "expected": "'LogicException: not a type'",
+            "actual": "'LogicException: not a type'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "int&string: scalars cannot be intersected",
+            "expected": "'LogicException: cannot be a part of an intersection'",
+            "actual": "'LogicException: cannot be a part of an intersection'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "I&I",
+            "expected": "'LogicException: repeated'",
+            "actual": "'LogicException: repeated'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "one type in an intersection",
+            "expected": "'LogicException: at least two'",
+            "actual": "'LogicException: at least two'",
+            "ok": true
+        },
+        {
+            "group": "Composite types",
+            "case": "B|A has the sorted name A|B",
+            "expected": "'A|B'",
+            "actual": "'A|B'",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "int to int (int to int)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "int to float (the only conversion in strict mode) (int to float)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "float to int is not allowed (float to int)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "string to int is not allowed in strict mode (string to int)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "bool to int is not allowed in strict mode (bool to int)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "true to bool (true to bool)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "false to bool (false to bool)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "bool to true is not allowed (bool to true)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "true to false is not allowed (true to false)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "array to iterable (array to iterable)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "iterable to array is not allowed (iterable to array)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "a class to object (Circle to object)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "an enum to object (Color to object)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "array to object is not allowed (array to object)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "a class to its parent (Circle to Base)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "a parent to its class is not allowed (Base to Circle)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "a class to the interface of its parent (Circle to Shape)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "a class to an unrelated class (Circle to Other)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "an enum to UnitEnum (Color to UnitEnum)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "an enum to BackedEnum is not allowed (it is not backed) (Color to BackedEnum)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "Generator to iterable (it is a Traversable) (Generator to iterable)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "a class to iterable is not allowed (Circle to iterable)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "Closure to callable (Closure to callable)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "string to callable is not decided by the type, so no (string to callable)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "an Exception to Throwable (Exception to Throwable)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "a TypeError to Exception is not allowed (TypeError to Exception)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "null to null (null to null)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "null to int is not allowed (null to int)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "null to a class is not allowed (null to Circle)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "never to int (never to int)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "never to a class (never to Circle)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "never to void (never to void)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "everything to mixed: int (int to mixed)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "everything to mixed: null (null to mixed)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "everything to mixed: a class (Circle to mixed)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "void to mixed is not allowed (void is not a value) (void to mixed)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "void to void (void to void)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "int to void is not allowed (int to void)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "mixed to int is not allowed (mixed to int)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "mixed to mixed (mixed to mixed)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "a resource does not go to int (resource to int)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "a resource to mixed (resource to mixed)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "a trait to the same trait (the same record) (Tr to Tr)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "a class to a trait is not allowed (a trait is not a type) (Circle to Tr)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "null to ?int",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "int to ?int",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "string to ?int is not allowed",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "?int to int is not allowed",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "?int to mixed",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "?int to ?int",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "int to ?float (int becomes float)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "?Circle to ?Base",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "?Base to ?Circle is not allowed",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "int to int|string",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "bool to int|string is not allowed",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "int|string to int|string|null",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "int|string to int is not allowed (every member must fit)",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "int|float to float (every member fits)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "int|float to int is not allowed",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "Circle to Base&Shape",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "Other to Base&Shape is not allowed",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "Base&Shape to Shape (one member is enough)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "Base&Shape to Other is not allowed",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "null to (Base&Shape)|null",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "Circle to (Base&Shape)|null",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "Circle to Circle|Other",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "Circle|Other to Base is not allowed",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "not strict: string to int is possible (the value decides)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "not strict: bool to string is possible",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "not strict: array to string is not allowed",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "not strict: a class with __toString (Stringable) to string",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "strict: the same class to string is not allowed",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "not strict: null to int is still not allowed",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "self must be resolved first",
+            "expected": "'LogicException: must be resolved'",
+            "actual": "'LogicException: must be resolved'",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "isSubclass: Circle is a Shape (through Base)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "isSubclass: Shape is not a Circle",
+            "expected": "false",
+            "actual": "false",
+            "ok": true
+        },
+        {
+            "group": "Compatibility of types",
+            "case": "isSubclass: a type is its own subtype",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "delete A: A and the composite types ?A and A|B go, ?int stays",
+            "expected": "[null,false,false,true]",
+            "actual": "[null,false,false,true]",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "the ids of the other records do not change",
+            "expected": "[42,43,46]",
+            "actual": "[42,43,46]",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "the count after the delete is smaller by three",
+            "expected": "44",
+            "actual": "44",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "B is the parent of C, so it stays",
+            "expected": "'LogicException: is used by'",
+            "actual": "'LogicException: is used by'",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "after the failed delete B is still there",
+            "expected": "42",
+            "actual": "42",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "C first, then B: both are deleted",
+            "expected": "[null,null]",
+            "actual": "[null,null]",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "a built-in type cannot be deleted: int",
+            "expected": "'LogicException: built-in'",
+            "actual": "'LogicException: built-in'",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "a built-in class cannot be deleted: Exception",
+            "expected": "'LogicException: built-in'",
+            "actual": "'LogicException: built-in'",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "delete a record that does not exist",
+            "expected": "'OutOfBoundsException: No type'",
+            "actual": "'OutOfBoundsException: No type'",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "a name can be declared again after the delete; it gets a new id, not the old one",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "delete the scope fn#1: the local classes and ?Local1 go, the names are reported",
+            "expected": "[\"Local1\",\"Local2\",\"?Local1\"]",
+            "actual": "[\"Local1\",\"Local2\",\"?Local1\"]",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "the other scope and the global type stay",
+            "expected": "[41,44]",
+            "actual": "[41,44]",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "the deleted scope has no types",
+            "expected": "[null,null,false]",
+            "actual": "[null,null,false]",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "delete a scope that is empty",
+            "expected": "[]",
+            "actual": "[]",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "the global scope is not deleted",
+            "expected": "'LogicException: global scope'",
+            "actual": "'LogicException: global scope'",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "a type outside the scope depends on a type of the scope: nothing is deleted",
+            "expected": "'LogicException: is used by'",
+            "actual": "'LogicException: is used by'",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "after the refused delete both are still there",
+            "expected": "[44,46]",
+            "actual": "[44,46]",
+            "ok": true
+        },
+        {
+            "group": "Deleting",
+            "case": "user types left: Global, Other, Child",
+            "expected": "3",
+            "actual": "3",
+            "ok": true
+        },
+        {
+            "group": "Reorganization",
+            "case": "300 + 41 records: the count does not change",
+            "expected": "[341,341]",
+            "actual": "[341,341]",
+            "ok": true
+        },
+        {
+            "group": "Reorganization",
+            "case": "with 7 buckets the longest chain is long",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Reorganization",
+            "case": "after the reorganization the number of buckets is prime and bigger",
+            "expected": "[true,true]",
+            "actual": "[true,true]",
+            "ok": true
+        },
+        {
+            "group": "Reorganization",
+            "case": "the longest chain is much shorter now",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Reorganization",
+            "case": "the average probes of a search became smaller",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Reorganization",
+            "case": "every user type has the same id and is still found",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Reorganization",
+            "case": "the static part is found too: int = 0",
+            "expected": "0",
+            "actual": "0",
+            "ok": true
+        },
+        {
+            "group": "Reorganization",
+            "case": "the report has the statistics before and after",
+            "expected": "[7,347]",
+            "actual": "[7,347]",
+            "ok": true
+        },
+        {
+            "group": "Reorganization",
+            "case": "another hash function and 101 buckets: the ids are the same",
+            "expected": "[48,101]",
+            "actual": "[48,101]",
+            "ok": true
+        },
+        {
+            "group": "Reorganization",
+            "case": "after a delete and a reorganization: 340 records, the deleted one is not found",
+            "expected": "[340,null]",
+            "actual": "[340,null]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "sample.php: no errors",
+            "expected": "[]",
+            "actual": "[]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "sample.php: the declared types in the order of the source",
+            "expected": "[\"App\\\\Demo\\\\Status\",\"App\\\\Demo\\\\Shape\",\"App\\\\Demo\\\\Loggable\",\"App\\\\Demo\\\\Base\",\"App\\\\Demo\\\\Circle\",\"App\\\\Demo\\\\Cache\",\"class@anonymous#1\"]",
+            "actual": "[\"App\\\\Demo\\\\Status\",\"App\\\\Demo\\\\Shape\",\"App\\\\Demo\\\\Loggable\",\"App\\\\Demo\\\\Base\",\"App\\\\Demo\\\\Circle\",\"App\\\\Demo\\\\Cache\",\"class@anonymous#1\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "the enum with a backing type implements BackedEnum",
+            "expected": "[27]",
+            "actual": "[27]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "the interface Shape extends Countable (an import)",
+            "expected": "[22]",
+            "actual": "[22]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "Base implements Shape and Stringable and uses the trait Loggable",
+            "expected": "[[\"App\\\\Demo\\\\Shape\",\"Stringable\"],[\"App\\\\Demo\\\\Loggable\"]]",
+            "actual": "[[\"App\\\\Demo\\\\Shape\",\"Stringable\"],[\"App\\\\Demo\\\\Loggable\"]]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "Circle extends Base",
+            "expected": "'App\\Demo\\Base'",
+            "actual": "'App\\Demo\\Base'",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "Circle is a Shape and a Countable",
+            "expected": "[true,true]",
+            "actual": "[true,true]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "the modifiers: Base is abstract, Circle is final",
+            "expected": "[[\"abstract\"],[\"final\"]]",
+            "actual": "[[\"abstract\"],[\"final\"]]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "the number of properties: Base 2, Circle 2 (promoted), Loggable 1",
+            "expected": "[2,2,1]",
+            "actual": "[2,2,1]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "Cache is used (?Cache in the constructor of Circle) before its declaration: it was a stub, now it is defined and has a smaller id than ?Cache",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "the anonymous class was deleted when the function probe ended",
+            "expected": "[null,[\"class@anonymous#1\"]]",
+            "actual": "[null,[\"class@anonymous#1\"]]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "the import \"DateTimeInterface as Moment\": ?Moment is ?DateTimeInterface",
+            "expected": "'DateTimeInterface'",
+            "actual": "'DateTimeInterface'",
+            "ok": true
+        },
+        {
+            "group": "Scanner: declarations",
+            "case": "no type is waiting for its declaration",
+            "expected": "[]",
+            "actual": "[]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: type expressions",
+            "case": "?string (a property of a trait)",
+            "expected": "'nullable'",
+            "actual": "'nullable'",
+            "ok": true
+        },
+        {
+            "group": "Scanner: type expressions",
+            "case": "int|string (a property)",
+            "expected": "'union'",
+            "actual": "'union'",
+            "ok": true
+        },
+        {
+            "group": "Scanner: type expressions",
+            "case": "(Shape&Countable)|null (DNF)",
+            "expected": "'union'",
+            "actual": "'union'",
+            "ok": true
+        },
+        {
+            "group": "Scanner: type expressions",
+            "case": "Shape&Stringable (intersection)",
+            "expected": "'intersection'",
+            "actual": "'intersection'",
+            "ok": true
+        },
+        {
+            "group": "Scanner: type expressions",
+            "case": "iterable|bool is stored as bool|iterable",
+            "expected": "'union'",
+            "actual": "'union'",
+            "ok": true
+        },
+        {
+            "group": "Scanner: type expressions",
+            "case": "int|float is stored as float|int",
+            "expected": "'union'",
+            "actual": "'union'",
+            "ok": true
+        },
+        {
+            "group": "Scanner: type expressions",
+            "case": "self|Cache|null inside Circle: self is Circle, so the union is Cache|Circle|null",
+            "expected": "'union'",
+            "actual": "'union'",
+            "ok": true
+        },
+        {
+            "group": "Scanner: type expressions",
+            "case": "constructs counted by the scanner: parameters, returns, properties, casts, instanceof, catch",
+            "expected": "[12,15,6,3,2,2]",
+            "actual": "[12,15,6,3,2,2]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: type expressions",
+            "case": "settype($sum, \"float\") was read",
+            "expected": "1",
+            "actual": "1",
+            "ok": true
+        },
+        {
+            "group": "Scanner: type expressions",
+            "case": "the log has the namespace line first",
+            "expected": "'line 5: namespace App\\Demo'",
+            "actual": "'line 5: namespace App\\Demo'",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "an unknown type is reported at the end",
+            "expected": "[\"type Decimal is used but never declared\"]",
+            "actual": "[\"type Decimal is used but never declared\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "integer is not a type: the hint about gettype()",
+            "expected": "[\"type integer is used but never declared (this is a name that gettype() returns, not a type of a declaration)\"]",
+            "actual": "[\"type integer is used but never declared (this is a name that gettype() returns, not a type of a declaration)\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "double and boolean as types",
+            "expected": "[\"type double is used but never declared (this is a name that gettype() returns, not a type of a declaration)\",\"type boolean is used but never declared (this is a name that gettype() returns, not a type of a declaration)\"]",
+            "actual": "[\"type double is used but never declared (this is a name that gettype() returns, not a type of a declaration)\",\"type boolean is used but never declared (this is a name that gettype() returns, not a type of a declaration)\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "the same class twice",
+            "expected": "[\"line 1: Type a is already declared\"]",
+            "actual": "[\"line 1: Type a is already declared\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "a class with a reserved name",
+            "expected": "[\"line 1: The name Mixed is reserved for a built-in type\"]",
+            "actual": "[\"line 1: The name Mixed is reserved for a built-in type\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "a class extends an interface",
+            "expected": "[\"line 1: A class cannot extend interface I\"]",
+            "actual": "[\"line 1: A class cannot extend interface I\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "a class implements a class",
+            "expected": "[\"line 1: B is a class, not an interface\"]",
+            "actual": "[\"line 1: B is a class, not an interface\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "?int|string",
+            "expected": "[\"line 1: ?A|B is not allowed, write A|B|null\"]",
+            "actual": "[\"line 1: ?A|B is not allowed, write A|B|null\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "A&B|C without parentheses",
+            "expected": "[\"line 1: an intersection inside a union needs parentheses\"]",
+            "actual": "[\"line 1: an intersection inside a union needs parentheses\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "int&string",
+            "expected": "[\"line 1: int cannot be a part of an intersection\"]",
+            "actual": "[\"line 1: int cannot be a part of an intersection\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "mixed|null",
+            "expected": "[\"line 1: mixed cannot be a part of a union\"]",
+            "actual": "[\"line 1: mixed cannot be a part of a union\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "void in a union",
+            "expected": "[\"line 1: void cannot be a part of a union\"]",
+            "actual": "[\"line 1: void cannot be a part of a union\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "int|int",
+            "expected": "[\"line 1: The type int is repeated in the union\"]",
+            "actual": "[\"line 1: The type int is repeated in the union\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "bool|false",
+            "expected": "[\"line 1: bool|false is redundant\"]",
+            "actual": "[\"line 1: bool|false is redundant\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "self outside a class",
+            "expected": "[\"line 1: self is used outside a class or in a class without a parent\"]",
+            "actual": "[\"line 1: self is used outside a class or in a class without a parent\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "parent in a class without a parent",
+            "expected": "[\"line 1: parent is used outside a class or in a class without a parent\"]",
+            "actual": "[\"line 1: parent is used outside a class or in a class without a parent\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "settype with a wrong name",
+            "expected": "[\"line 1: settype() does not know the type 'integr'\"]",
+            "actual": "[\"line 1: settype() does not know the type 'integr'\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "a trait in a union",
+            "expected": "[\"line 1: The trait T is not a type\"]",
+            "actual": "[\"line 1: The trait T is not a type\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "a cycle through a forward reference (B stays only mentioned)",
+            "expected": "[\"line 1: Type B would be its own ancestor\",\"type B is used but never declared\"]",
+            "actual": "[\"line 1: Type B would be its own ancestor\",\"type B is used but never declared\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "a good fragment has no errors",
+            "expected": "[]",
+            "actual": "[]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: errors",
+            "case": "external mode: an unknown parent is not an error",
+            "expected": "[]",
+            "actual": "[]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "the class N\\C is declared",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "the backslash name extends Exception (a built-in class)",
+            "expected": "'Exception'",
+            "actual": "'Exception'",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "a trait that is not declared: a stub, linked to the class",
+            "expected": "[\"Loggable\"]",
+            "actual": "[\"Loggable\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "a typed class constant (PHP 8.3) is counted",
+            "expected": "1",
+            "actual": "1",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "three casts are counted",
+            "expected": "3",
+            "actual": "3",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "the undeclared types: Loggable",
+            "expected": "[\"type Loggable is used but never declared\"]",
+            "actual": "[\"type Loggable is used but never declared\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "an alias, a full name and a relative name become full names",
+            "expected": "[\"Other\\\\Thing\",\"N\\\\Sub\\\\Name\"]",
+            "actual": "[\"Other\\\\Thing\",\"N\\\\Sub\\\\Name\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "a class declared in a function is deleted at its end; the global one stays",
+            "expected": "[null,true]",
+            "actual": "[null,true]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "instanceof, new and catch were counted",
+            "expected": "[1,1,2]",
+            "actual": "[1,1,2]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "the exit of the scope is logged",
+            "expected": "[{\"scope\":\"fn#1 f\",\"removed\":[\"Local\"]}]",
+            "actual": "[{\"scope\":\"fn#1 f\",\"removed\":[\"Local\"]}]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "a pure enum implements UnitEnum, a backed one BackedEnum",
+            "expected": "[[26],[27]]",
+            "actual": "[[26],[27]]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "Foo::class is not a class declaration",
+            "expected": "[\"A\"]",
+            "actual": "[\"A\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "parameters with ... and & and a default value: the types used",
+            "expected": "[\"int\",\"string\",\"void\",\"array\",\"callable\"]",
+            "actual": "[\"int\",\"string\",\"void\",\"array\",\"callable\"]",
+            "ok": true
+        },
+        {
+            "group": "Scanner: constructs",
+            "case": "...and the record ?callable exists",
+            "expected": "'nullable'",
+            "actual": "'nullable'",
+            "ok": true
+        },
+        {
+            "group": "Other organizations",
+            "case": "the structure LinearList finds the 7 keys and not q, b",
+            "expected": "[true,true,true,true,true,true,true,false,false]",
+            "actual": "[true,true,true,true,true,true,true,false,false]",
+            "ok": true
+        },
+        {
+            "group": "Other organizations",
+            "case": "the structure SortedList finds the 7 keys and not q, b",
+            "expected": "[true,true,true,true,true,true,true,false,false]",
+            "actual": "[true,true,true,true,true,true,true,false,false]",
+            "ok": true
+        },
+        {
+            "group": "Other organizations",
+            "case": "the structure OpenTable finds the 7 keys and not q, b",
+            "expected": "[true,true,true,true,true,true,true,false,false]",
+            "actual": "[true,true,true,true,true,true,true,false,false]",
+            "ok": true
+        },
+        {
+            "group": "Other organizations",
+            "case": "the structure ChainedNames finds the 7 keys and not q, b",
+            "expected": "[true,true,true,true,true,true,true,false,false]",
+            "actual": "[true,true,true,true,true,true,true,false,false]",
+            "ok": true
+        },
+        {
+            "group": "Other organizations",
+            "case": "search of the last key: 7 probes in the linear list; at most 3 in the binary search of 7 keys",
+            "expected": "[7,true]",
+            "actual": "[7,true]",
+            "ok": true
+        },
+        {
+            "group": "Other organizations",
+            "case": "the sorted list moves the tail at the adding in the middle (more moves than keys)",
+            "expected": "true",
+            "actual": "true",
+            "ok": true
+        },
+        {
+            "group": "Other organizations",
             "case": "sum('ab') = 97 + 98",
             "expected": "195",
             "actual": "195",
             "ok": true
         },
         {
-            "table": "Hash functions",
+            "group": "Other organizations",
             "case": "poly31('ab') = 97 * 31 + 98",
             "expected": "3105",
             "actual": "3105",
             "ok": true
         },
         {
-            "table": "Hash functions",
-            "case": "pjw('a') = 97",
-            "expected": "97",
-            "actual": "97",
-            "ok": true
-        },
-        {
-            "table": "Hash functions",
+            "group": "Other organizations",
             "case": "pjw('ab') = (97 << 4) + 98",
             "expected": "1650",
             "actual": "1650",
             "ok": true
         },
         {
-            "table": "Hash functions",
-            "case": "sum gives the same value for the anagrams abc and cba",
-            "expected": "true",
-            "actual": "true",
+            "group": "Other organizations",
+            "case": "sum gives the same value for the anagrams abc and cba, poly31 does not",
+            "expected": "[true,true]",
+            "actual": "[true,true]",
             "ok": true
         },
         {
-            "table": "Hash functions",
-            "case": "poly31 gives different values for abc and cba",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Hash functions",
-            "case": "the bucket is always in 0..M-1 (3 functions, 4 keys, long and empty keys too)",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Hash functions",
-            "case": "an unknown hash function is refused",
-            "expected": "'InvalidArgumentException'",
-            "actual": "'InvalidArgumentException'",
-            "ok": true
-        },
-        {
-            "table": "Chain table (the core)",
-            "case": "find returns the id of an added key",
-            "expected": "0",
-            "actual": "0",
-            "ok": true
-        },
-        {
-            "table": "Chain table (the core)",
-            "case": "find of a missing key is null",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Chain table (the core)",
-            "case": "the newest record with the same key is found first",
-            "expected": "2",
-            "actual": "2",
-            "ok": true
-        },
-        {
-            "table": "Chain table (the core)",
-            "case": "after deleting the newest record the older one is found again",
-            "expected": "0",
-            "actual": "0",
-            "ok": true
-        },
-        {
-            "table": "Chain table (the core)",
-            "case": "has() of a deleted id is false",
-            "expected": "false",
-            "actual": "false",
-            "ok": true
-        },
-        {
-            "table": "Chain table (the core)",
-            "case": "write and read of an attribute",
-            "expected": "20",
-            "actual": "20",
-            "ok": true
-        },
-        {
-            "table": "Chain table (the core)",
-            "case": "reorganize: 100 records in 4 buckets, then in 61: the average chain is shorter",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Chain table (the core)",
-            "case": "reorganize does not change the ids",
-            "expected": "57",
-            "actual": "57",
-            "ok": true
-        },
-        {
-            "table": "Chain table (the core)",
-            "case": "reorganize keeps all records",
-            "expected": "100",
-            "actual": "100",
-            "ok": true
-        },
-        {
-            "table": "Chain table (the core)",
-            "case": "delete from the middle of a chain keeps the other records reachable",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Chain table (the core)",
-            "case": "delete of an unknown id is refused",
-            "expected": "'OutOfBoundsException'",
-            "actual": "'OutOfBoundsException'",
-            "ok": true
-        },
-        {
-            "table": "Chain table (the core)",
-            "case": "nextPrime(60) = 61",
-            "expected": "61",
-            "actual": "61",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "18 built-in types",
-            "expected": "18",
-            "actual": "18",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "find int",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "find is not case-sensitive: INT",
-            "expected": "1",
-            "actual": "1",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "find of an unknown type is null",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "size of int is 8 bytes",
-            "expected": "8",
-            "actual": "8",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "size of bool is 1 byte",
-            "expected": "1",
-            "actual": "1",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "string has no fixed size",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "resource cannot be written in a declaration",
-            "expected": "false",
-            "actual": "false",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "kind of array is compound",
-            "expected": "'compound'",
-            "actual": "'compound'",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "binary search: at most 5 probes per name for 18 types",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "names() are sorted",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "a new class gets the next id (after 18 built-in types and Shape)",
-            "expected": "19",
-            "actual": "19",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "the new class is found",
-            "expected": "19",
-            "actual": "19",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "the parent of Circle is Shape",
-            "expected": "18",
-            "actual": "18",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "the same type declared twice is refused",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "int is accepted where float is required",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "float is not accepted where int is required",
-            "expected": "false",
-            "actual": "false",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "anything is accepted where mixed is required",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "a class is accepted where its parent is required",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "a parent is not accepted where its child is required",
-            "expected": "false",
-            "actual": "false",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "array is accepted where iterable is required",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "a class is accepted where object is required",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "acceptsAny for the union string|false",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "a built-in type cannot be deleted",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "a deleted user type is not found",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "other types are still found after the delete",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Type table",
-            "case": "reorganize keeps the search working",
-            "expected": "18",
-            "actual": "18",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "17 predefined constants",
-            "expected": "17",
-            "actual": "17",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "PHP_INT_MAX has the real value",
-            "expected": "9223372036854775807",
-            "actual": "9223372036854775807",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "E_ALL has the real value",
-            "expected": "30719",
-            "actual": "30719",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "type of M_PI is float",
-            "expected": "2",
-            "actual": "2",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "type of PHP_EOL is string",
-            "expected": "3",
-            "actual": "3",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "TRUE is found (true, false, null are not case-sensitive)",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "php_int_max in the wrong case is not found",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "the same literal is stored once",
-            "expected": "17",
-            "actual": "17",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "the string \"42\" is another literal than the number 42",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "type of the literal 1.5 is float",
-            "expected": "2",
-            "actual": "2",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "a literal is not found as a named constant",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "a user constant is found and has the value",
-            "expected": "10",
-            "actual": "10",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "a constant defined twice is refused",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "a predefined constant is read-only",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "a predefined constant cannot be deleted",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "a deleted user constant is not found",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Constant table",
-            "case": "reorganize keeps the ids",
-            "expected": "5",
-            "actual": "5",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "70 operations",
-            "expected": "70",
-            "actual": "70",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "** is right-associative",
-            "expected": "'right'",
-            "actual": "'right'",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "+ is left-associative",
-            "expected": "'left'",
-            "actual": "'left'",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "< is non-associative",
-            "expected": "'none'",
-            "actual": "'none'",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "?? is right-associative",
-            "expected": "'right'",
-            "actual": "'right'",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "- has two forms: binary has arity 2",
-            "expected": "2",
-            "actual": "2",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "- has two forms: unary has arity 1",
-            "expected": "1",
-            "actual": "1",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "++ prefix and postfix are different records",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "the ternary operator has arity 3",
-            "expected": "3",
-            "actual": "3",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "an unknown operator is not found",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "a lexeme with a wrong form is not found: * as prefix",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "code generator of + is gen_add",
-            "expected": "'gen_add'",
-            "actual": "'gen_add'",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "result type of < is bool",
-            "expected": "0",
-            "actual": "0",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "result type of + depends on the operands",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "the precedence follows the PHP manual: ** * + << . < == & ^ | && || ?? = and xor or",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "* binds tighter than +",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "+ does not bind tighter than *",
-            "expected": "false",
-            "actual": "false",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "+ binds tighter than . (PHP 8)",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "a - b - c: the left - binds first",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "a = b = c: the left = does not bind first",
-            "expected": "false",
-            "actual": "false",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "! binds tighter than *",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "= binds tighter than and",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "+ accepts (int, float)",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "+ does not accept (string, int)",
-            "expected": "false",
-            "actual": "false",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": ". accepts (string, int)",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "% does not accept a float",
-            "expected": "false",
-            "actual": "false",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "! accepts an array",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "an operator with a wrong number of operands is refused",
-            "expected": "false",
-            "actual": "false",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "the average search takes less than 2 probes",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Operation table",
-            "case": "the table is less than half full",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "25 keywords after the initialization",
-            "expected": "25",
-            "actual": "25",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "class is a keyword",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "keywords are not case-sensitive: FUNCTION",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "foo is not a keyword",
-            "expected": "false",
-            "actual": "false",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "group of the keyword goto is control",
-            "expected": "'control'",
-            "actual": "'control'",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "a declared variable is found",
-            "expected": "25",
-            "actual": "25",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "the type attribute is a pointer to the type table",
-            "expected": "1",
-            "actual": "1",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "the slot of the first variable is 0",
-            "expected": "0",
-            "actual": "0",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "the slot of the second variable is 1",
-            "expected": "1",
-            "actual": "1",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "a second declaration in the same scope is refused",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "write and read of an attribute",
-            "expected": "false",
-            "actual": "false",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "a keyword is read-only",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "a class cannot be named like a keyword",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "a variable of the outer scope is not visible in a function",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "a keyword is visible in a function",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "the same name in the function is a new record",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "the slot of a variable in a new scope starts from 0",
-            "expected": "0",
-            "actual": "0",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "a function declared inside a function goes to the global scope",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "depth of the scope is 1",
-            "expected": "1",
-            "actual": "1",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "exitScope returns the names that were deleted",
-            "expected": "[\"$x\"]",
-            "actual": "[\"$x\"]",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "after the exit the outer $x is visible again",
-            "expected": "25",
-            "actual": "25",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "the function declared inside survives the exit",
-            "expected": "28",
-            "actual": "28",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "the global scope cannot be closed",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "nested scopes: after both exits the table has the same size",
-            "expected": "28",
-            "actual": "28",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "reorganize: 300 records in 3 buckets, then in a bigger table: shorter chains",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Identifier table",
-            "case": "reorganize keeps the records reachable",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "a forward goto: the label is unknown yet",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "a second forward goto to the same label",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "the label is created as undefined",
-            "expected": "false",
-            "actual": "false",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "define returns the instructions to fix up",
-            "expected": "[5,9]",
-            "actual": "[5,9]",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "patch puts the address into the saved instructions",
-            "expected": "[20,20]",
-            "actual": "[20,20]",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "a backward goto gets the address at once",
-            "expected": "20",
-            "actual": "20",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "attribute addr of the label",
-            "expected": "20",
-            "actual": "20",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "attribute line of the label",
-            "expected": "7",
-            "actual": "7",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "a label defined twice is refused",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "a label that is not in the table is not found",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "reorganize sorts the labels by name",
-            "expected": "[\"alpha\",\"end\",\"lost\"]",
-            "actual": "[\"alpha\",\"end\",\"lost\"]",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "a closure has its own labels: the outer label is not visible",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "closing the closure reports its undefined label",
-            "expected": "[\"inner\"]",
-            "actual": "[\"inner\"]",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "the outer labels are back after the closure",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "closing the function reports the undefined label of the function",
-            "expected": "[\"lost\"]",
-            "actual": "[\"lost\"]",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "after the close the table is empty",
-            "expected": "0",
-            "actual": "0",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "write of an attribute: the address of a generated label",
-            "expected": "4",
-            "actual": "4",
-            "ok": true
-        },
-        {
-            "table": "Label table",
-            "case": "kind of a generated label",
-            "expected": "'generated'",
-            "actual": "'generated'",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "8 built-in functions",
-            "expected": "8",
-            "actual": "8",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "find is not case-sensitive: STRLEN",
-            "expected": "0",
-            "actual": "0",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "find of an unknown function is null",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "strlen has 1 parameter",
-            "expected": "1",
-            "actual": "1",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "strlen returns int",
-            "expected": "[1]",
-            "actual": "[1]",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "origin of strlen is builtin",
-            "expected": "'builtin'",
-            "actual": "'builtin'",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "count takes 1 to 2 arguments",
-            "expected": "[1,2]",
-            "actual": "[1,2]",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "sprintf has no upper limit (variadic)",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "array_map needs at least 2 arguments",
-            "expected": "2",
-            "actual": "2",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "json_encode returns string|false (two types)",
-            "expected": "[3,12]",
-            "actual": "[3,12]",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "call strlen(string) is correct",
-            "expected": "[]",
-            "actual": "[]",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "call strlen(int): the type is wrong",
-            "expected": "[\"argument 1 of strlen(): int is not accepted\"]",
-            "actual": "[\"argument 1 of strlen(): int is not accepted\"]",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "call strlen(): too few arguments",
-            "expected": "[\"strlen() needs at least 1 arguments, 0 given\"]",
-            "actual": "[\"strlen() needs at least 1 arguments, 0 given\"]",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "call strlen(string, string): too many arguments",
-            "expected": "[\"strlen() takes at most 1 arguments, 2 given\"]",
-            "actual": "[\"strlen() takes at most 1 arguments, 2 given\"]",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "call sprintf(string, int, float, bool) is correct (variadic mixed)",
-            "expected": "[]",
-            "actual": "[]",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "call intdiv(int, int) is correct",
-            "expected": "[]",
-            "actual": "[]",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "call intdiv(float, int): the first type is wrong",
-            "expected": "[\"argument 1 of intdiv(): float is not accepted\"]",
-            "actual": "[\"argument 1 of intdiv(): float is not accepted\"]",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "call array_map(null, array) is correct (callable|null)",
-            "expected": "[]",
-            "actual": "[]",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "an argument of an unknown type (mixed) is not checked",
-            "expected": "[]",
-            "actual": "[]",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "a user function is found and has the address",
-            "expected": "10",
-            "actual": "10",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "a function with a return type is a function",
-            "expected": "'function'",
-            "actual": "'function'",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "the link to the identifier table is kept",
-            "expected": "7",
-            "actual": "7",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "a function that returns void is a procedure",
-            "expected": "'procedure'",
-            "actual": "'procedure'",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "a function declared twice is refused",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "a built-in function is read-only",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "write of the address of a user function",
-            "expected": "55",
-            "actual": "55",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "a deleted function is not found",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "a built-in function cannot be deleted",
-            "expected": "'LogicException'",
-            "actual": "'LogicException'",
-            "ok": true
-        },
-        {
-            "table": "Procedure table",
-            "case": "reorganize keeps the search working",
-            "expected": "8",
-            "actual": "8",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "the sample has no errors",
-            "expected": "[]",
-            "actual": "[]",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "3 user types are added",
-            "expected": "21",
-            "actual": "21",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "Circle extends Base",
-            "expected": "19",
-            "actual": "19",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "Circle has 4 members (property, constructor and 2 methods)",
-            "expected": "4",
-            "actual": "4",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "LIMIT is a constant of type int with the value 10",
-            "expected": "[10,1]",
-            "actual": "[10,1]",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "the literal 0 is stored once although it is written 3 times",
-            "expected": "1",
-            "actual": "1",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "function total: 1 to 2 arguments, returns int",
-            "expected": "[1,2,[1]]",
-            "actual": "[1,2,[1]]",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "the closure is deleted from the procedure table at the end of its body",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "the method Circle::area is in the procedure table",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "the identifier of total points to its procedure and back",
-            "expected": "13",
-            "actual": "13",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "the local variables of total are deleted",
-            "expected": "NULL",
-            "actual": "NULL",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "a global variable of the top-level code is kept",
-            "expected": "true",
-            "actual": "true",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "forward goto: the jump at address 13 is fixed up to the label at 17",
-            "expected": "17",
-            "actual": "17",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "the label table is empty at the end",
-            "expected": "0",
-            "actual": "0",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "the first exit is the interface Shape with its method",
-            "expected": "[\"class Shape\",[\"area\"]]",
-            "actual": "[\"class Shape\",[\"area\"]]",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "the operator ** (right, level 23) was met once",
-            "expected": "1",
-            "actual": "1",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "the language constant M_PI was used once",
-            "expected": "1",
-            "actual": "1",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "error: goto to a label that does not exist",
-            "expected": "[\"label missing is used but never defined (in f)\"]",
-            "actual": "[\"label missing is used but never defined (in f)\"]",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "error: a variable that has no value yet",
-            "expected": "[\"variable $x is used before it gets a value (line 1)\"]",
-            "actual": "[\"variable $x is used before it gets a value (line 1)\"]",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "error: a function declared twice",
-            "expected": "[\"Function F is already declared (line 1)\"]",
-            "actual": "[\"Function F is already declared (line 1)\"]",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "error: a call with a wrong argument type",
-            "expected": "[\"argument 1 of strlen(): int is not accepted (line 1)\"]",
-            "actual": "[\"argument 1 of strlen(): int is not accepted (line 1)\"]",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "error: a call with too many arguments",
-            "expected": "[\"intdiv() takes at most 2 arguments, 3 given (line 1)\"]",
-            "actual": "[\"intdiv() takes at most 2 arguments, 3 given (line 1)\"]",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "error: an unknown type",
-            "expected": "[\"unknown type Decimal (line 1)\"]",
-            "actual": "[\"unknown type Decimal (line 1)\"]",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "error: a constant defined twice",
-            "expected": "[\"Constant A is already defined (line 1)\"]",
-            "actual": "[\"Constant A is already defined (line 1)\"]",
-            "ok": true
-        },
-        {
-            "table": "Scanner (all tables together)",
-            "case": "a label that is defined before the goto (backward jump) has no error",
-            "expected": "[]",
-            "actual": "[]",
+            "group": "Other organizations",
+            "case": "an unknown hash function",
+            "expected": "'InvalidArgumentException: Unknown hash'",
+            "actual": "'InvalidArgumentException: Unknown hash'",
             "ok": true
         }
     ]

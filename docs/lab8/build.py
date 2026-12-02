@@ -1,6 +1,6 @@
 """Builds the report on laboratory work 8:
 
-    php docs/lab8/tests.php json > docs/lab8/results/tests.json     (and the other files of results/, see README in the report)
+    php docs/lab8/tests.php json > docs/lab8/results/tests.json     (and demo.json, measure.json; the .txt files too)
     python3 docs/lab8/figures.py
     python3 docs/lab8/build.py      # Zvit_LR8_Bookshelf.docx
 """
