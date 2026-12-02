@@ -68,7 +68,7 @@ describe('ResetPasswordView', () => {
     await wrapper.get('form').trigger('submit')
     await wrapper.get('form').trigger('submit')
 
-    expect(wrapper.get('button').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
     finish()
     await flushPromises()
 

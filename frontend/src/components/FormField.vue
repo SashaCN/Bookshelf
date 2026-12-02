@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PasswordInput from './PasswordInput.vue'
+
 withDefaults(
   defineProps<{
     id: string
@@ -19,7 +21,19 @@ const model = defineModel<string>({ required: true })
 <template>
   <div class="flex flex-col gap-1.5">
     <label :for="id" class="text-sm font-medium">{{ label }}</label>
+    <PasswordInput
+      v-if="type === 'password'"
+      :id="id"
+      v-model="model"
+      :autocomplete="autocomplete"
+      :minlength="minlength"
+      :maxlength="maxlength"
+      :aria-invalid="error ? 'true' : undefined"
+      :aria-describedby="error ? `${id}-error` : hint ? `${id}-hint` : undefined"
+      required
+    />
     <input
+      v-else
       :id="id"
       v-model="model"
       :type="type"

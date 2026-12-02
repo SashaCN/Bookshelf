@@ -357,7 +357,7 @@ describe('ProfileView', () => {
       const remove = vi.spyOn(auth, 'deleteAccount').mockResolvedValue()
       await openDialog(wrapper)
 
-      await wrapper.get('[role="dialog"] button[type="button"]').trigger('click')
+      await wrapper.get('[role="dialog"] button[type="button"]:not([aria-pressed])').trigger('click')
 
       expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
       expect(remove).not.toHaveBeenCalled()

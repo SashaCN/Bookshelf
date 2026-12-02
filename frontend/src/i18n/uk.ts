@@ -70,6 +70,8 @@ export default {
       email: 'Email',
       password: 'Пароль',
     },
+    showPassword: 'Показати пароль',
+    hidePassword: 'Сховати пароль',
     hints: {
       password: 'Щонайменше 8 символів',
     },
